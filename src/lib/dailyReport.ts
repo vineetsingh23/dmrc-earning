@@ -1,7 +1,7 @@
 import type { RegisterRow, RegisterState } from './registerTypes';
 import { parseNumber, sumOfFields, tvmAfcTotal } from './earningColumns';
 import { afcCollectionTotal } from './shiftEntrycolumns';
-import { addDays, dailyCashlessStatisticsOfDate } from './earningCalculations';
+import { dailyCashlessStatisticsOfDate } from './earningCalculations';
 
 // ---- fields typed by the user, once for each date ----
 export type ReportFieldKind = 'number' | 'text' | 'yesNo' | 'calculated';

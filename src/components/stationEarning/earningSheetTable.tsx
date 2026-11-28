@@ -824,12 +824,12 @@ export default function EarningSheetTable({
           gridName === "shift"
             ? {
                 height:
-                  "calc(70dvh)",
+                  "calc(100dvh - 150px)",
               }
             : onAddRow
               ? {
                   height:
-                    "calc(80dvh)",
+                    "calc(100dvh - 110px)",
                 }
               : undefined
         }

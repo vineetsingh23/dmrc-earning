@@ -23,7 +23,7 @@
   --header-shadow: var(--card-shadow);
 
   /* card colors */
-  --card: linear-gradient(to top right, #e88a42, #c4e4e2,#eed4d4,#91f8ec, #10877b);
+  --card: linear-gradient(to top right, #e88a42, #fefff8, #10877b);
   --card-text: #4b057a;
   --card-border: #f27611;
   --card-shadow: rgb(52, 30, 30);
@@ -35,13 +35,13 @@
 
   /* table colors */
   --table-body: #a5e6dd;
-  --table-header: #7db6a6;
+  --table-header: #81afa2;
   --table-row-text: #282E2C;
   --table-row-alt: #95dace;
   --table-row-hover: #42ffc3;
   --table-footer: var(--table-header);
   --table-border: #648286;
-  --table-text: #333533;
+  --table-text: #3c3d3c;
   --table-text-muted: #2e2121;
   --table-shadow: #0d0c0c;
   --calculated: #29e1c2;
@@ -49,7 +49,7 @@
   --input-focus: #f1f0be;
 
   /* Buttons */
-  --button: #c40909;
+  --button: #088f8f;
   --button-text: #ffffff;
   --button-hover: #0d4749;
   --button-border: #9ef7dc;
@@ -119,7 +119,7 @@
   --table-text: #aec4ae;
   --table-text-muted: #a18383;
   --table-shadow: #141313;
-  --calculated: #776c17;
+  --calculated: #786c12;
   --focus: #37d5dd;
   --input-focus: #52423f;
 
@@ -129,7 +129,7 @@
   --button-hover: #123d2f;
   --button-border: #5ddeaf;
   --isActive: #8a43cc;
- 
+
   /* Feedback */
   --success: #0a3319;
   --success-border: #3d9450;

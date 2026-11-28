@@ -49,7 +49,7 @@
   --input-focus: #f1f0be;
 
   /* Buttons */
-  --button: #088f8f;
+  --button: #f8173d;
   --button-text: #ffffff;
   --button-hover: #0d4749;
   --button-border: #9ef7dc;
@@ -124,10 +124,10 @@
   --input-focus: #52423f;
 
   /* Buttons */
-  --button: #c40222;
+  --button: #aca3a4;
   --button-text: #d8f0e8;
   --button-hover: #123d2f;
-  --button-border: #5ddeaf;
+  --button-border: #ad0f6b;
   --isActive: #8a43cc;
 
   /* Feedback */

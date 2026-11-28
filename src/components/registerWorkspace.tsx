@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 import AppHeader from "./layout/appHeader";
@@ -7,14 +7,11 @@ import {
   tomOperators,
 } from "../lib/businessRules";
 import { effectiveDetailListRows } from "../lib/carriedLists";
-import {
-  addCarriedDetailListRow,
-  updateCarriedDetailListCell,
-} from "../handlers/carriedListsHandlers";
-import { addMiscRow, updateMiscEntryCell } from "../handlers/miscEntryHandlers";
+import { addCarriedDetailListRow, deleteCarriedDetailListRow, updateCarriedDetailListCell } from "../handlers/carriedListsHandlers";
+import { addMiscRow, deleteMiscRow, updateMiscEntryCell } from "../handlers/miscEntryHandlers";
 import { miscRowCountOf, miscRowsOf, type MiscKind } from "../lib/miscEntries";
 import MiscEntryCard from "./dashboard/miscEntryCard";
-// import { updateMiscEntryCell } from '../handlers/miscEntryHandlers';
+import { updateDetailListCell } from "../handlers/detailListHandlers";
 // import type { MiscKind } from '../lib/miscEntries';
 import EarningSheetTable from "./stationEarning/earningSheetTable";
 import CashInHandCard from "./dashboard/cashInHandCard";
@@ -23,12 +20,13 @@ import SendToBankDialog from "./dashboard/sentToBankDialog";
 import { shiftEntryColumns } from "../lib/shiftEntrycolumns";
 import { finalEarningColumns } from "../lib/finalEarningColumns";
 
-import { updateEntryCell } from "../handlers/entryCellHandler";
+import { deleteEntryRow, updateEntryCell } from "../handlers/entryCellHandler";
 import { updateCashCount } from "../handlers/cashcountHandlers";
 import { recordBankTransfer } from "../handlers/cashToBankHandlers";
 import { useRegisterData } from "../hooks/useRegisterData";
 import { useDashboardFigures } from "../hooks/useDashboardFigures";
 import { useBankNoteDraft } from "../hooks/useBankNoteDraft";
+import { useThemeMode } from "../hooks/useThemeMode";
 import ImprestIssueCard from "./dashboard/imprestIssueCard";
 import AdvanceReceivedCard from "./dashboard/advanceReceivedCard";
 import TvmEarningPage from "./stationEarning/tvmEarningPage";
@@ -39,8 +37,8 @@ import {
   primaryButtonClass,
   stackedCardsClass,
 } from "../globalStyles";
-// import DetailListCard from "./dashboard/detailListCard";
-// import {type DetailListKind } from "../lib/registerTypes";
+import DetailListCard from "./dashboard/detailListCard";
+import {type DetailListKind } from "../lib/registerTypes";
 import StationStatisticsCard from "./stationOverview/stationStatistics";
 import type { StationRecord } from "../lib/registerTypes";
 import { filterByFacilities } from "../lib/earningColumns";
@@ -105,43 +103,48 @@ export default function RegisterWorkspace({
     new Date().toISOString().slice(0, 10),
   );
   const [isSendDialogOpen, setIsSendDialogOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    const savedTheme = localStorage.getItem("theme");
-    return savedTheme
-      ? savedTheme === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+  const { isDarkMode, toggleDarkMode } = useThemeMode();
   const rowsOfSelectedDate = registerState.shiftEntries[selectedDate] ?? {};
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDarkMode);
-    localStorage.setItem("theme", isDarkMode ? "dark" : "light");
-  }, [isDarkMode]);
-
-  // const renderDetailList = (
-  //   title: string,
-  //   listKind: DetailListKind,
-  //   columnTitles: string[],
-  // ) => (
-  //   <DetailListCard
-  //     title={title}
-  //     listKind={listKind}
-  //     columnTitles={columnTitles}
-  //     listRows={registerState.detailLists?.[selectedDate]?.[listKind] ?? []}
-  //     onCellChange={(rowIndex, columnIndex, newValue) =>
-  //       updateRegisterState((draftState) =>
-  //         updateDetailListCell(
-  //           draftState,
-  //           selectedDate,
-  //           listKind,
-  //           rowIndex,
-  //           columnIndex,
-  //           newValue,
-  //         ),
-  //       )
-  //     }
-  //   />
-  // );
+  const renderDetailList = (
+    title: string,
+    listKind: DetailListKind,
+    columnTitles: string[],
+  ) => (
+    <DetailListCard
+      title={title}
+      listKind={listKind}
+      columnTitles={columnTitles}
+      listRows={registerState.detailLists?.[selectedDate]?.[listKind] ?? []}
+      onCellChange={(rowIndex, columnIndex, newValue) =>
+        updateRegisterState((draftState) =>
+          updateDetailListCell(
+            draftState,
+            selectedDate,
+            listKind,
+            rowIndex,
+            columnIndex,
+            newValue,
+          ),
+        )
+      }
+      onAddRow={() =>
+        updateRegisterState((draftState) => {
+          draftState.detailLists ??= {};
+          const dateLists = (draftState.detailLists[selectedDate] ??= {});
+          const rows = (dateLists[listKind] ??= []);
+          while (rows.length < 3) rows.push(columnTitles.map(() => ""));
+          rows.push(columnTitles.map(() => ""));
+        })
+      }
+      onDeleteRow={(rowIndex) =>
+        updateRegisterState((draftState) => {
+          const rows = draftState.detailLists?.[selectedDate]?.[listKind];
+          if (rows && rowIndex < rows.length) rows.splice(rowIndex, 1);
+        })
+      }
+    />
+  );
   const renderMiscCard = (title: string, kind: MiscKind) => (
     <MiscEntryCard
       title={title}
@@ -166,6 +169,11 @@ export default function RegisterWorkspace({
       }
       onAddRow={() =>
         updateRegisterState((draftState) => addMiscRow(draftState, kind))
+      }
+      onDeleteRow={(rowIndex) =>
+        updateRegisterState((draftState) =>
+          deleteMiscRow(draftState, kind, rowIndex),
+        )
       }
     />
   );
@@ -220,7 +228,7 @@ export default function RegisterWorkspace({
           selectedDate={selectedDate}
           onDateChange={setSelectedDate}
           isDarkMode={isDarkMode}
-          onToggleDarkMode={() => setIsDarkMode((theme) => !theme)}
+          onToggleDarkMode={toggleDarkMode}
           showNavigation={false}
         />
         <main className="mx-auto max-w-screen-2xl p-4 md:p-6">
@@ -244,7 +252,7 @@ export default function RegisterWorkspace({
         selectedDate={selectedDate}
         onDateChange={setSelectedDate}
         isDarkMode={isDarkMode}
-        onToggleDarkMode={() => setIsDarkMode((theme) => !theme)}
+        onToggleDarkMode={toggleDarkMode}
       />
 
       <main className="mx-auto min-h-[calc(100vh-68px)] max-w-screen-2xl p-4 md:p-6">
@@ -257,7 +265,7 @@ export default function RegisterWorkspace({
                   <h1 className="page-info">Station cash dashboard</h1>
                   <Link
                     to="/user-guide"
-                    className="inline-flex items-center gap-2 rounded-xl border button-border bg-card px-4 py-2 text-sm font-semibold text-primary shadow-sm transition hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-sm font-semibold text-card-text hover:ring-1 hover:ring-focus transition duration-150 ring-1"
                   >
                     <BookOpen className="size-4" aria-hidden="true" />
                     User guide
@@ -306,30 +314,6 @@ export default function RegisterWorkspace({
                       selectedDate,
                       "imprestIssue",
                     )}
-                    onTomNumberChange={(rowIndex, typedValue) =>
-                      updateRegisterState((draftState) =>
-                        updateCarriedDetailListCell(
-                          draftState,
-                          selectedDate,
-                          "imprestIssue",
-                          rowIndex,
-                          0,
-                          typedValue,
-                        ),
-                      )
-                    }
-                    onImprestChange={(rowIndex, typedValue) =>
-                      updateRegisterState((draftState) =>
-                        updateCarriedDetailListCell(
-                          draftState,
-                          selectedDate,
-                          "imprestIssue",
-                          rowIndex,
-                          1,
-                          typedValue,
-                        ),
-                      )
-                    }
                     onAdvanceChange={(rowIndex, typedValue) =>
                       updateRegisterState((draftState) =>
                         updateCarriedDetailListCell(
@@ -342,72 +326,131 @@ export default function RegisterWorkspace({
                         ),
                       )
                     }
-onAddRow={() =>
-  updateRegisterState((draftState) =>
-    addCarriedDetailListRow(
-      draftState,
-      selectedDate,
-      "imprestIssue",
-    ),
-  )
-}
+                    onTomNumberChange={(rowIndex, typedValue) =>
+                      updateRegisterState((draftState) =>
+                        updateCarriedDetailListCell(
+                          draftState,
+                          selectedDate,
+                          "imprestIssue",
+                          rowIndex,
+                          0,
+                          typedValue,
+                        ),
+                      )
+                    }
+                    onAddRow={() =>
+                      updateRegisterState((draftState) => {
+                        const rows = effectiveDetailListRows(draftState, selectedDate, "imprestIssue");
+                        addCarriedDetailListRow(
+                          draftState,
+                          selectedDate,
+                          "imprestIssue",
+                          tomOperators.map((tomOperator) => [
+                            tomOperator.tomNumber,
+                            String(tomOperator.imprestAmount),
+                            "",
+                          ]),
+                          [`Additional ${Math.max(rows.length - tomOperators.length, 0) + 1}`, "0", ""],
+                        );
+                      })
+                    }
+                    onDeleteRow={(rowIndex) =>
+                      updateRegisterState((draftState) =>
+                        deleteCarriedDetailListRow(
+                          draftState,
+                          selectedDate,
+                          "imprestIssue",
+                          rowIndex,
+                          tomOperators.length,
+                        ),
+                      )
+                    }
                   />
                   <AdvanceReceivedCard
-listRows={effectiveDetailListRows(
-  registerState,
-  selectedDate,
-  "advanceReceived",
-)}
-onTomNumberChange={(rowIndex, typedValue) =>
-  updateRegisterState((draftState) =>
-    updateCarriedDetailListCell(
-      draftState,
-      selectedDate,
-      "advanceReceived",
-      rowIndex,
-      0,
-      typedValue,
-    ),
-  )
-}
-onAdvanceChange={(rowIndex, typedValue) =>
-  updateRegisterState((draftState) => {
-    const operatorNumber = tomOperators[rowIndex]?.tomNumber;
+  listRows={effectiveDetailListRows(
+    registerState,
+    selectedDate,
+    "advanceReceived",
+  )}
+  onAdvanceChange={(rowIndex, typedValue) =>
+    updateRegisterState((draftState) => {
+      const operatorNumber = tomOperators[rowIndex]?.tomNumber;
 
-    if (operatorNumber) {
-      releaseAdvanceMatchBeforeAdvanceEdit(
+      if (operatorNumber) {
+        releaseAdvanceMatchBeforeAdvanceEdit(
+          draftState,
+          selectedDate,
+          operatorNumber,
+        );
+      }
+
+      updateCarriedDetailListCell(
         draftState,
         selectedDate,
-        operatorNumber,
+        "advanceReceived",
+        rowIndex,
+        1,
+        typedValue,
       );
-    }
-
-    updateCarriedDetailListCell(
-      draftState,
-      selectedDate,
-      "advanceReceived",
-      rowIndex,
-      1,
-      typedValue,
-    );
-  })
-}
-onAddRow={() =>
-  updateRegisterState((draftState) =>
-    addCarriedDetailListRow(
-      draftState,
-      selectedDate,
-      "advanceReceived",
-    ),
-  )
-}
-                  />
+    })
+  }
+  onTomNumberChange={(rowIndex, typedValue) =>
+    updateRegisterState((draftState) =>
+      updateCarriedDetailListCell(
+        draftState,
+        selectedDate,
+        "advanceReceived",
+        rowIndex,
+        0,
+        typedValue,
+      ),
+    )
+  }
+  onAddRow={() =>
+    updateRegisterState((draftState) => {
+      const rows = effectiveDetailListRows(draftState, selectedDate, "advanceReceived");
+      addCarriedDetailListRow(
+        draftState,
+        selectedDate,
+        "advanceReceived",
+        tomOperators.map((tomOperator) => [tomOperator.tomNumber, ""]),
+        [`Additional ${Math.max(rows.length - tomOperators.length, 0) + 1}`, ""],
+      );
+    })
+  }
+  onDeleteRow={(rowIndex) =>
+    updateRegisterState((draftState) =>
+      deleteCarriedDetailListRow(
+        draftState,
+        selectedDate,
+        "advanceReceived",
+        rowIndex,
+        tomOperators.length,
+      ),
+    )
+  }
+/>
                 </div>
                 <div className="col-span-full grid grid-cols-1 gap-4 xl:grid-cols-2">
                   {renderMiscCard("Misc debit", "miscDebit")}
                   {renderMiscCard("Misc credit", "miscCredit")}
                 </div>
 
+                
+                <div className="mb-4 col-span-3">
+                  {renderDetailList("Penalty details", "penaltyDetails", [
+                    "ID",
+                    "Date & time",
+                    "Penalty section",
+                    "Penalty Detail",
+                    "Penalty type", // Manual Penalty | Cash by HHT | Penalty by Purse
+                    "Passenger name",
+                    "Passenger contact no.",
+                    "Address of passenger",
+                    "Penalty amount",
+                  
+                  ])}
+                </div>    
                 {/* <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3">
                   {renderDetailList(
                     "Details of out-source earning",
@@ -418,18 +461,7 @@ onAddRow={() =>
                     "Reason",
                     "Amount",
                   ])}
-                </div>
-                <div className="mb-4">
-                  {renderDetailList("Penalty details", "penaltyDetails", [
-                    "ID",
-                    "Date & time",
-                    "Penalty section",
-                    "Passenger name",
-                    "Passenger contact no.",
-                    "Address of passenger",
-                    "Penalty amount",
-                  ])}
-                </div>                 */}
+                </div>             */}
 
               </div>
             }
@@ -444,8 +476,21 @@ onAddRow={() =>
                <EarningSheetTable
   columns={visibleShiftColumns}
   frozenColumnCount={2}
+  pinnedRightColumnCount={2}
   gridName="shift"
   rowCount={registerState.shiftRowCount}
+  minimumAdditionalRowCount={12}
+  onDeleteRow={(rowIndex) =>
+    updateRegisterState((draftState) => {
+      deleteEntryRow(
+        draftState.shiftEntries,
+        selectedDate,
+        rowIndex,
+        12,
+      );
+      draftState.shiftRowCount = Math.max(12, draftState.shiftRowCount - 1);
+    })
+  }
   readRow={(rowIndex) => {
     const row = rowsOfSelectedDate[rowIndex] ?? {};
 

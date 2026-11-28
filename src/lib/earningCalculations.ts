@@ -1,6 +1,6 @@
 import { parseNumber, type ColumnLeaf, tvmAfcTotal } from './earningColumns';
 import type { RegisterRow, RegisterState } from './registerTypes';
-import { cashDepositedByOperator, cashlessTotal, osTotalPaidAmount, totalEarning } from './shiftEntrycolumns';
+import { cashDepositedByOperator, cashlessTotal, osTotalPaidAmount, totalEarning,afcCollectionTotal } from './shiftEntrycolumns';
 export const formatRupees = (amount: unknown) => '₹\u00A0\u00A0' + Math.round(parseNumber(amount)).toLocaleString('en-IN');
 import { tomOperators } from './businessRules';
 import { tvmFinalTotal } from './earningColumns';
@@ -71,13 +71,11 @@ export const breakIntoDenominations = (amount: number): Record<string, number> =
 
 export const imprestIssuedTotalForDate = (state: RegisterState, date: string) => {
   const issuedRows = effectiveDetailListRows(state, date, 'imprestIssue');
-  const rowCount = Math.max(tomOperators.length, issuedRows.length);
-  return Array.from({ length: rowCount }, (_, rowIndex) => {
-    const imprestAmount = rowIndex < tomOperators.length
-      ? tomOperators[rowIndex].imprestAmount
-      : parseNumber(issuedRows[rowIndex]?.[1]);
-    return imprestAmount + parseNumber(issuedRows[rowIndex]?.[2]);
-  }).reduce((total, amount) => total + amount, 0);
+  const fixedImprest = tomOperators.reduce((total, tomOperator) => total + tomOperator.imprestAmount, 0);
+  const additionalRows = issuedRows.slice(tomOperators.length);
+  return fixedImprest
+    + issuedRows.reduce((total, row) => total + parseNumber(row[2]), 0)
+    + additionalRows.reduce((total, row) => total + parseNumber(row[1]), 0);
 };
 
 export const advanceReceivedTotalForDate = (state: RegisterState, date: string) => {
@@ -114,7 +112,7 @@ export const dailyEarningOfDate = (state: RegisterState, date: string) =>
 // cashless: shift cashless details plus TVM payments by POS and UPI
 export const dailyCashlessOfDate = (state: RegisterState, date: string) =>
   sumOverRows(shiftRowsOfDate(state, date), cashlessTotal)
-  + sumOverRows(tvmRowsOfDate(state, date), row => parseNumber(row.tvmPaymentByPos) + parseNumber(row.tvmPaymentByUpi));
+  + sumOverRows(tvmRowsOfDate(state, date), row => parseNumber(row.tvmPaymentByPos) + parseNumber(row.upiAtTvm));
 export const dailyFinalCashDepositedOfDate = (state: RegisterState, date: string) =>
   sumOverRows(shiftRowsOfDate(state, date),cashDepositedByOperator) + sumOverRows(tvmRowsOfDate(state, date), tvmFinalTotal)
 export interface DailyCashlessStatistics {
@@ -122,7 +120,7 @@ export interface DailyCashlessStatistics {
   upiTotal: number;
   posTotal: number;
   tom8081Upi: number;
-  tom5051Upi: number;
+  tom5152Upi: number;
   tvmUpi: number;
 }
 
@@ -132,7 +130,7 @@ export const dailyCashlessStatisticsOfDate = (state: RegisterState, date: string
     upiTotal: 0,
     posTotal: 0,
     tom8081Upi: 0,
-    tom5051Upi: 0,
+    tom5152Upi: 0,
     tvmUpi: 0,
   };
 
@@ -141,19 +139,18 @@ export const dailyCashlessStatisticsOfDate = (state: RegisterState, date: string
     const tvmUpi = parseNumber(row.upiAtTvm);
     const pos = ['posAtCcc', 'posAtTvm', 'posAtRctm', 'posAtScvm']
       .reduce((total, field) => total + parseNumber(row[field]), 0);
-
-    statistics.afcEarning += totalEarning(row);
+    statistics.afcEarning += afcCollectionTotal(row);
     statistics.upiTotal += tomUpi + tvmUpi;
     statistics.posTotal += pos;
     statistics.tvmUpi += tvmUpi;
 
-    const tomNumber = row.cccNumber?.match(/(?:^|\D)(80|81|50|51)(?:\D|$)/)?.[1];
+    const tomNumber = row.cccNumber?.match(/(?:^|\D)(80|81|51|52)(?:\D|$)/)?.[1];
     if (tomNumber === '80' || tomNumber === '81') statistics.tom8081Upi += tomUpi;
-    if (tomNumber === '50' || tomNumber === '51') statistics.tom5051Upi += tomUpi;
+    if (tomNumber === '51' || tomNumber === '52' ) statistics.tom5152Upi += tomUpi;
   });
 
   tvmRowsOfDate(state, date).forEach(row => {
-    const upi = parseNumber(row.tvmPaymentByUpi);
+    const upi = parseNumber(row.upiAtTvm);
     statistics.upiTotal += upi;
     statistics.tvmUpi += upi;
     statistics.posTotal += parseNumber(row.tvmPaymentByPos);
@@ -161,6 +158,8 @@ export const dailyCashlessStatisticsOfDate = (state: RegisterState, date: string
 
   return statistics;
 };
+
+
 
 export const tvmQrSaleOfDate = (state: RegisterState, date: string) =>
   sumOverRows(tvmRowsOfDate(state, date), row => parseNumber(row.tvmQrSaleAmount));

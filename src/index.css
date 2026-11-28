@@ -10,139 +10,171 @@
 :root {
   color-scheme: light;
   /*  common colors used anywhere */
-  --background:  linear-gradient(to right, #b0d0e0,#ebedf0, #f0c8c8);
+  --background: linear-gradient(to right, #c4c5c6, #9da784, #d1cfcf);
   --page-info: linear-gradient(to top, #850808, #064b60, #6d0960);
-  --primary:#0c3eb4;
-  --primary-foreground: #ffffff;
+  --primary: #0c3eb4;
+  --primary-foreground: #726b6b;
   --watermark-img: #ffffff;
-  
-  --nav-header:linear-gradient(to top right, #eebdac, #f1f1ec, #cfcdcd);
-  --header-muted: #0f1f0f;
+
+  --nav-header: linear-gradient(to left, #a09d80, #c9c092, #37aaa4);
+  --header-muted: #3c4b5a;
   --header-hover: #373a3d;
   --header-border: var(--card-border);
   --header-shadow: var(--card-shadow);
-  
-  
+
   /* card colors */
-  --card: linear-gradient(to top right , #f5f5f5, hsl(192, 39%, 87%),#ffffff);
-  --card-text: #0a45e7;
-  --card-border: inherit;
-  --card-shadow: rgb(85, 80, 80);
+  --card: linear-gradient(to top right, #e88a42, #c4e4e2,#eed4d4,#91f8ec, #10877b);
+  --card-text: #4b057a;
+  --card-border: #f27611;
+  --card-shadow: rgb(52, 30, 30);
   --card-hover: #rgb(223, 223, 223);
   --card-header: inherit;
-  --muted:#c8e8f3;
-  --header-text:#db0000;
-  --big-number:#ee0537;
-
+  --muted: #212425;
+  --header-text: #534a3d;
+  --big-number: #7916c0;
 
   /* table colors */
-  --table: #fbfcff;
-  --table-header: #cfcfcf;
-  --table-row-alt: #eefdfd;
-  --table-row-hover: #fdc4da;
+  --table-body: #a5e6dd;
+  --table-header: #7db6a6;
+  --table-row-text: #282E2C;
+  --table-row-alt: #95dace;
+  --table-row-hover: #42ffc3;
   --table-footer: var(--table-header);
-  --table-border: #b3aaaa;
-  --table-text: #3b3939;
-  --table-text-muted:#ffffff;
+  --table-border: #648286;
+  --table-text: #333533;
+  --table-text-muted: #2e2121;
   --table-shadow: #0d0c0c;
   --calculated: #29e1c2;
-  --focus: #3be0f6;
-  --input-focus: #ece985;
+  --focus: #3b82f6;
+  --input-focus: #f1f0be;
 
   /* Buttons */
-  --button:rgb(212, 8, 52);
-  --button-text:#f9f9f9;
-  --button-hover:rgb(163, 13, 33);
-  --button-border:#ffffff;
-  --isActive:#83056e;
+  --button: #c40909;
+  --button-text: #ffffff;
+  --button-hover: #0d4749;
+  --button-border: #9ef7dc;
+  --button-shadow: var(--card-shadow);
+  --isActive: #4f0583;
 
- /* Feedback */
+  /* Feedback */
   --success: #a2f4c0;
-  --success-border: #078523;
+  --success-border: #b6fac5;
   --success-text: #166534;
-  --danger: #f3c0c0;
-  --danger-border:#e73241;
-  --danger-text:#c01725;
+  --danger: #f1c8c8;
+  --danger-border: #ae0412;
+  --danger-text: #ae0412;
 
-
+  /* Station login page */
+  --login-bg: linear-gradient(160deg, #f6f3ee 0%, #ece7df 55%, #e3e8ef 100%);
+  --login-grid: rgb(23 59 99 / 7%);
+  --login-glow-1: rgb(227 30 36 / 16%);
+  --login-glow-2: rgb(23 59 99 / 18%);
+  --login-card: rgb(255 255 255 / 82%);
+  --login-card-border: rgb(23 59 99 / 12%);
+  --login-card-shadow: 0 24px 60px -24px rgb(23 59 99 / 35%);
+  --login-text: #14233a;
+  --login-muted: #5b6676;
+  --login-accent: #c8102e;
+  --login-accent-hover: #a50d26;
+  --login-accent-text: #ffffff;
+  --login-line-2: #173b63;
+  --login-input: #ffffff;
+  --login-input-border: #cfd6df;
+  --login-ring: rgb(200 16 46 / 22%);
+  --login-chip: #f1ede6;
 }
 
 .dark {
   color-scheme: dark;
-  --background:  linear-gradient(to right, #2e1919,#4a4a2f, #362d3b);
+  --background: linear-gradient(to right, #2b2525, #33332c, #3b3939);
   --page-info: linear-gradient(to top, #e88d8d, #76ddfc, #f27ce2);
-  --primary:#3da3a3;
+  --primary: #1148e2;
   --primary-foreground: #604848;
 
-  
-  --nav-header:linear-gradient(to top, #605e5e, #5d5b5b, #626262);
+  --nav-header: linear-gradient(to top, #535050, #3f3333, #524c4c);
   --header-hover: #aabfd3;
   --header-border: var(--card-border);
   --header-shadow: var(--card-shadow);
-  
-  
+
   /* card colors */
-  --card: linear-gradient(to top, #444040, #3c3b3a, #2f2f2f);
-  --card-text: #9cad7e;
-  --card-border: #2e2e2e;
-  --card-shadow: rgb(4, 4, 4);
+  --card: linear-gradient(to top, #3d3838, #5f5041, #504c4c);
+  --card-text: #b7c7ba;
+  --card-border: #7d4211;
+  --card-shadow: rgb(3, 2, 2);
   --card-hover: #rgb(223, 223, 223);
   --card-header: inherit;
-  --muted:#8cb0bc;
-  --header-text:#cf8805;
-  --big-number:#3cf051;
-
+  --muted: #74939e;
+  --header-text: #ebbb78;
+  --big-number: #3cf051;
 
   /* table colors */
-  --table: #1d1c0f;
-  --table-header: #04150a;
-  --table-row-alt: #252924;
-  --table-row-hover: #164847;
+  --table: #474343;
+  --table-header: #1a1209;
+  --table-body: #312c26;
+  --table-row-alt: #2b241b;
+  --table-row-text: #b6afa6;
+  --table-row-hover: #5a442d;
   --table-footer: var(--table-header);
-  --table-border: #382e3f;
-  --table-text: #91a7a9;
-  --table-text-muted:#a18383;
-  --table-shadow: #0d0c0c;
-  --calculated: rgb(67, 29, 132);
-  --focus: #29a4ab;
-  --input-focus: #4b490f;
+  --table-border: #5a5353;
+  --table-text: #aec4ae;
+  --table-text-muted: #a18383;
+  --table-shadow: #141313;
+  --calculated: #776c17;
+  --focus: #37d5dd;
+  --input-focus: #52423f;
 
   /* Buttons */
-  --button:rgb(20, 113, 139);
-  --button-text:rgb(253, 254, 255);
-  --button-hover:rgb(14, 87, 98);
-  --button-border:#5790b1;
-  --isActive:#61109c;
+  --button: #15825f;
+  --button-text: #d8f0e8;
+  --button-hover: #123d2f;
+  --button-border: #5ddeaf;
+  --isActive: #8a43cc;
+ 
+  /* Feedback */
+  --success: #0a3319;
+  --success-border: #3d9450;
+  --success-text: #51f77a;
+  --danger: #d68989;
+  --danger-border: #ae0412;
+  --danger-text: #ae0412;
 
- /* Feedback */
-  --success: #093d1d;
-  --success-border: #91eea5;
-  --success-text: #9cf1bc;
-  --danger: #4e0404;
-  --danger-border:#fa8b96;
-  --danger-text:#f2a6ac;
-
+  /* Station login page */
+  --login-bg: linear-gradient(160deg, #0b1220 0%, #101a2c 55%, #161226 100%);
+  --login-grid: rgb(148 178 220 / 6%);
+  --login-glow-1: rgb(255 77 92 / 20%);
+  --login-glow-2: rgb(56 140 255 / 18%);
+  --login-card: rgb(17 26 43 / 78%);
+  --login-card-border: rgb(148 178 220 / 14%);
+  --login-card-shadow: 0 24px 60px -20px rgb(0 0 0 / 70%);
+  --login-text: #e8eef7;
+  --login-muted: #93a1b5;
+  --login-accent: #ff4d5c;
+  --login-accent-hover: #ff6b78;
+  --login-accent-text: #1a0508;
+  --login-line-2: #5aa2ff;
+  --login-input: #0d1626;
+  --login-input-border: #2a3a54;
+  --login-ring: rgb(255 77 92 / 28%);
+  --login-chip: #1a263b;
 }
 
-
 @theme inline {
-
-/* app background and colors */
-  --background-image-background:var(--background);
+  /* app background and colors */
+  --background-image-background: var(--background);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --background-image-page-info: var(--page-info);
 
- /* header and navigation bar */
+  /* header and navigation bar */
   --background-image-nav-header: var(--nav-header);
   --color-header-muted: var(--header-muted);
   --color-header-hover: var(--header-hover);
-  --color-header-border:var(--header-border);
+  --color-header-border: var(--header-border);
   --color-header-text: var(--header-text);
   --color-text-muted: var(--text-muted);
   --color-header-shadow: var(--header-shadow);
-  
-/* cards */
+
+  /* cards */
   --background-image-card: var(--card);
   --color-card-border: var(--card-border);
   --color-card-text: var(--card-text);
@@ -155,7 +187,9 @@
   /* tables */
   --color-table: var(--table);
   --color-table-header: var(--table-header);
+  --color-table-body: var(--table-body);
   --color-table-row-alt: var(--table-row-alt);
+  --color-table-row-text: var(--table-row-text);
   --color-table-row-hover: var(--table-row-hover);
   --color-table-text: var(--table-text);
   --color-table-footer: var(--table-footer);
@@ -170,16 +204,14 @@
   --color-button-text: var(--button-text);
   --color-button-border: var(--button-border);
   --color-button-hover: var(--button-hover);
+  --color-button-shadow: var(--button-shadow);
   --color-isActive: var(--isActive);
 
-
-  
   /* header */
   --background-image-header: var(--header);
   --color-header-muted: var(--header-muted);
   --color-header-hover: var(--header-hover);
   --color-input-background: var(--input-background);
-
 
   --color-success: var(--success);
   --color-success-text: var(--success-text);
@@ -187,16 +219,25 @@
   --color-danger: var(--danger);
   --color-danger-text: var(--danger-text);
   --color-danger-border: var(--danger-border);
- 
+
+  /* station login page */
+  --color-login-text: var(--login-text);
+  --color-login-muted: var(--login-muted);
+  --color-login-accent: var(--login-accent);
+  --color-login-accent-hover: var(--login-accent-hover);
+  --color-login-accent-text: var(--login-accent-text);
+  --color-login-line-2: var(--login-line-2);
+  --color-login-input: var(--login-input);
+  --color-login-input-border: var(--login-input-border);
+  --color-login-ring: var(--login-ring);
+  --color-login-chip: var(--login-chip);
+  --color-login-card-border: var(--login-card-border);
 }
 
 @layer components {
-
-
-
   .page-info {
-    @apply text-xl capitalize font-bold tracking-wide text-transparent bg-clip-text bg-page-info
-   }
+    @apply text-xl capitalize font-bold tracking-wide text-transparent bg-clip-text bg-page-info;
+  }
 
   .cash-status-error {
     @apply bg-danger text-danger-text font-bold border border-danger-border inline-flex items-center gap-3 mt-3 rounded-xl px-3 py-2;
@@ -300,12 +341,12 @@ button:not(:disabled) {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right));
   bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: 100;
+  z-index: 120;
   width: min(25rem, calc(100vw - 2rem));
   padding: 1rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 1rem;
-  background: var(--header);
+  background: var(--background);
   box-shadow: 0 16px 40px rgb(15 23 42 / 18%);
   pointer-events: none;
 }
@@ -321,28 +362,25 @@ button:not(:disabled) {
   flex: none;
   place-items: center;
   border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--primary) 12%, var(--header));
-  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
+  color: var(--card-text);
 }
 
 .pwa-notice-primary,
 .pwa-notice-secondary {
   min-height: 2.5rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   border-radius: 0.625rem;
   font-weight: 600;
 }
 
 .pwa-notice-primary {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--primary-foreground);
+  @apply bg-primary text-button-text border border-button-border shadow-sm shadow-card-shadow;
 }
 
 .pwa-notice-secondary {
-  background: var(--header);
-  color: var(--foreground);
+  @apply bg-table-header text-button-text shadow-sm shadow-card-shadow border border-button-border;
 }
 
 .pwa-notice-primary:hover,
@@ -401,48 +439,27 @@ button:not(:disabled) {
   border-width: 0 1px 1px 0 !important;
 }
 
-.earning-sheet-scroll {
-  scrollbar-color: var(--table-header) color-mix(in srgb, var(--table) 30%, transparent);
-  scrollbar-width: thin;
-}
-
-.earning-sheet-scroll::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-.earning-sheet-scroll::-webkit-scrollbar-track {
-  background-color: color-mix(in srgb, var(--table) 30%, transparent);
-}
-
-.earning-sheet-scroll::-webkit-scrollbar-thumb {
-  border: 2px solid var(--table);
-  border-radius: 9999px;
-  background-color: var(--table-header);
-}
-
 .sheet-frozen-cell {
   isolation: isolate;
-  
+
   background-clip: border-box;
   background-color: color-mix(
     in srgb,
-    var(--table-header) 88%,
-    var(--table-row-alt) 88%
+    var(--table-body) 85%,
+    var(--table-header) 85%
   ) !important;
 }
 
 .sheet-frozen-cell input,
 .sheet-frozen-cell > div {
   text-align: center !important;
-  
 }
 
 .sheet-frozen-cell-even {
   background-color: color-mix(
     in srgb,
-    var(--table),
-    var(--table-row-alt)
+    var(--table-body),
+    var(--table-header) 85%
   ) !important;
 }
 
@@ -480,4 +497,42 @@ button:not(:disabled) {
 .sheet-freeze-seam {
   box-shadow: inset -2px 0 0
     color-mix(in srgb, var(--foreground) 35%, var(--table-border));
+}
+
+/* Station login page */
+.login-backdrop {
+  background: var(--login-bg);
+  transition: background 240ms ease;
+}
+
+.login-backdrop::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--login-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--login-grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+  content: "";
+  pointer-events: none;
+}
+
+.login-glow-1 {
+  background: var(--login-glow-1);
+}
+.login-glow-2 {
+  background: var(--login-glow-2);
+}
+
+.login-card {
+  background: var(--login-card);
+  border: 1px solid var(--login-card-border);
+  box-shadow: var(--login-card-shadow);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.login-select option {
+  background: var(--login-input);
+  color: var(--login-text);
 }

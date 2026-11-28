@@ -1,7 +1,7 @@
 import type { RegisterRow, RegisterState } from './registerTypes';
 import { parseNumber, sumOfFields, tvmAfcTotal } from './earningColumns';
 import { afcCollectionTotal } from './shiftEntrycolumns';
-import { dailyCashlessStatisticsOfDate } from './earningCalculations';
+import { addDays, dailyCashlessStatisticsOfDate } from './earningCalculations';
 
 // ---- fields typed by the user, once for each date ----
 export type ReportFieldKind = 'number' | 'text' | 'yesNo' | 'calculated';
@@ -46,6 +46,7 @@ export const reportFields: ReportFieldDefinition[] = [
 // which register fields make up the report figures; change them here if your report counts differently
 const posFieldKeys = 'posAtCcc posAtTvm posAtRctm posAtScvm';
 const tomCcUpiFieldKeys = 'upiAtTomCc';
+// const tvmUpi = 'upiAtTvm'
 const penaltyQuantityFieldKeys = 'manualPenaltyQuantity hhtPenaltyCashQuantity hhtPenaltyPurseQuantity';
 const penaltyAmountFieldKeys = 'manualPenaltyAmount hhtPenaltyCashAmount hhtPenaltyPurseAmount';
 
@@ -55,7 +56,7 @@ export const percentOf = (part: number, whole: number) => (whole > 0 ? Math.floo
 const sumRows = (rows: RegisterRow[], valueOfRow: (row: RegisterRow) => number) => rows.reduce((total, row) => total + valueOfRow(row), 0);
 const hasAnyValue = (row: RegisterRow) => Object.values(row).some(value => String(value ?? '').trim() !== '');
 
-// every number of the report that comes from the sheets of one date
+// every number of the report that comes from the sheets of one date and changes tom number to 5152
 export function buildDailyReportFigures(state: RegisterState, date: string) {
   const shiftRows = Object.values(state.shiftEntries[date] ?? {});
   const tvmRows = Object.values(state.tvmEntries?.[date] ?? {});
@@ -66,6 +67,8 @@ export function buildDailyReportFigures(state: RegisterState, date: string) {
   const tvmQrSaleAmount = sumRows(tvmRows, row => parseNumber(row.tvmQrSaleAmount));
   const shiftQrSaleQuantity = sumRows(shiftRows, row => parseNumber(row.qrSaleQuantity));
   const shiftQrSaleAmount = sumRows(shiftRows, row => parseNumber(row.qrSaleAmount));
+  const tvmUpi = sumRows(tvmRows, row => parseNumber(row.upiAtTvm));
+  const tvmUpiPercent = percentOf(tvmUpi,afcEarning);
 
   const tvmRctmCashlessPercent = percentOf(tvmAndRctmSale, afcEarning);
   const tomCcUpiPercent = percentOf(sumRows(shiftRows, row => sumOfFields(row, tomCcUpiFieldKeys)), afcEarning);
@@ -75,7 +78,7 @@ export function buildDailyReportFigures(state: RegisterState, date: string) {
     tvmAndRctmSale + sumRows(shiftRows, row => sumOfFields(row, tomCcUpiFieldKeys) + sumOfFields(row, posFieldKeys)), afcEarning);
 
   return {
-    afcEarning, stationCashlessPercent, tvmRctmCashlessPercent, tomCcUpiPercent, posPercent,
+    afcEarning, stationCashlessPercent, tvmRctmCashlessPercent, tomCcUpiPercent, posPercent,tvmUpi,tvmUpiPercent,
     cscSaleQuantity: sumRows(shiftRows, row => sumOfFields(row, 'cscSaleSv2Sv6Quantity cscSaleT1T3Quantity')),
     ncmcAddValueQuantity: sumRows(shiftRows, row => parseNumber(row.addValueNcmcTomQuantity)) + sumRows(tvmRows, row => parseNumber(row.tvmNcmcAddValueQuantity)),
     ncmcAddValueAmount: sumRows(shiftRows, row => parseNumber(row.addValueNcmcTomAmount)) + sumRows(tvmRows, row => parseNumber(row.tvmNcmcAddValueAmount)),
@@ -91,7 +94,8 @@ export type DailyReportFigures = ReturnType<typeof buildDailyReportFigures>;
 
 export function buildDailyReportPaymentSummary(state: RegisterState, date: string) {
   const cashless = dailyCashlessStatisticsOfDate(state, date);
-  const afcEarning = buildDailyReportFigures(state, date).afcEarning;
+  const figures = buildDailyReportFigures(state, date);
+  const afcEarning = figures.afcEarning;
   const digitalPaymentPercent = (upi: number, pos: number, afc: number) =>
     afc > 0 ? ((upi + pos) / afc) * 100 : 0;
 
@@ -121,9 +125,12 @@ export function buildDailyReportPaymentSummary(state: RegisterState, date: strin
 
   return {
     afcEarning,
-    tomUpi: cashless.tom5051Upi,
+    tomUpi: cashless.tom5152Upi,
     ccUpi: cashless.tom8081Upi,
     tvmUpi: cashless.tvmUpi,
+    tvmUpiPercent: percentOf(cashless.tvmUpi,afcEarning),
+    tvmEarning: figures.tvmAndRctmSale,
+    tvmEarningPercent: percentOf(figures.tvmAndRctmSale, afcEarning),
     totalUpi: cashless.upiTotal,
     totalPos: cashless.posTotal,
     digitalPaymentPercent: digitalPaymentPercent(
@@ -158,7 +165,11 @@ const dayMonthYear = (isoDate: string) => `${isoDate.slice(8, 10)}-${isoDate.sli
 export function buildWhatsAppMessage(state: RegisterState, date: string, stationName: string): string {
   const figures = buildDailyReportFigures(state, date);
   const value = (fieldKey: string) => reportFieldValue(state, date, reportFields.find(field => field.fieldKey === fieldKey)!, stationName);
-  const reportDate = dayMonthYear(date);
+  // const reportDate = dayMonthYear(date);
+const nextDate = new Date(date);
+nextDate.setDate(nextDate.getDate() + 1);
+
+const reportDate = dayMonthYear(nextDate.toISOString());
   return [
     `Station : ${value('stationLabel')}`,
     `Date :${reportDate}`,

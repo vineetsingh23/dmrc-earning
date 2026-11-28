@@ -1,6 +1,6 @@
 import type { DetailListKind, RegisterState } from '../lib/registerTypes';
 import { effectiveDetailListRows } from '../lib/carriedLists';
-import { tomOperators } from '../lib/businessRules';
+// import { tomOperators } from '../lib/businessRules';
 import { updateDetailListCell } from './detailListHandlers';
 
 // writes one typed value into a list that carries over to later dates.
@@ -12,19 +12,35 @@ export function updateCarriedDetailListCell(state: RegisterState, date: string, 
   updateDetailListCell(state, date, kind, rowIndex, columnIndex, newValue);
 }
 
-export function addCarriedDetailListRow(state: RegisterState, date: string, kind: 'imprestIssue' | 'advanceReceived') {
+export function addCarriedDetailListRow(
+  state: RegisterState,
+  date: string,
+  kind: DetailListKind,
+  defaultRows: string[][],
+  newRow: string[],
+) {
+  const rows = effectiveDetailListRows(state, date, kind).map(row => [...row]);
+  while (rows.length < defaultRows.length) rows.push([...defaultRows[rows.length]]);
+  rows.push([...newRow]);
+
   state.detailLists ??= {};
   const listsOfDate = (state.detailLists[date] ??= {});
-  const rows = (listsOfDate[kind] ??= effectiveDetailListRows(state, date, kind).map(row => [...row]));
+  listsOfDate[kind] = rows;
+}
 
-  for (let rowIndex = rows.length; rowIndex < tomOperators.length; rowIndex++) {
-    const operator = tomOperators[rowIndex];
-    rows.push(
-      kind === 'imprestIssue'
-        ? [operator.tomNumber, String(operator.imprestAmount), '']
-        : [operator.tomNumber, ''],
-    );
-  }
+export function deleteCarriedDetailListRow(
+  state: RegisterState,
+  date: string,
+  kind: DetailListKind,
+  rowIndex: number,
+  minimumRowCount: number,
+) {
+  if (rowIndex < minimumRowCount) return;
 
-  rows.push(kind === 'imprestIssue' ? ['', '', ''] : ['', '']);
+  const rows = effectiveDetailListRows(state, date, kind).map(row => [...row]);
+  rows.splice(rowIndex, 1);
+
+  state.detailLists ??= {};
+  const listsOfDate = (state.detailLists[date] ??= {});
+  listsOfDate[kind] = rows;
 }

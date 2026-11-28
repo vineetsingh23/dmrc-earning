@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => ({
       filename: 'dmrc-sw.js',
       injectRegister: false,
       // Apply newly deployed app builds automatically instead of leaving users on a stale PWA version.
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       manifest: {
         name: 'DMRC Station Earnings',
         short_name: 'DMRC Earnings',

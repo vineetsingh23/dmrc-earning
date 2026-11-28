@@ -52,7 +52,7 @@
   --button: #f8173d;
   --button-text: #ffffff;
   --button-hover: #0d4749;
-  --button-border: #9ef7dc;
+  --button-border: #eb1313;
   --button-shadow: var(--card-shadow);
   --isActive: #4f0583;
 
@@ -61,7 +61,7 @@
   --success-border: #b6fac5;
   --success-text: #166534;
   --danger: #f1c8c8;
-  --danger-border: #ae0412;
+  --danger-border: #6d020b;
   --danger-text: #ae0412;
 
   /* Station login page */

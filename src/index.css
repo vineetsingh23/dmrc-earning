@@ -35,13 +35,13 @@
 
   /* table colors */
   --table-body: #a5e6dd;
-  --table-header: #5c9786;
+  --table-header: #81afa2;
   --table-row-text: #282E2C;
   --table-row-alt: #95dace;
   --table-row-hover: #42ffc3;
   --table-footer: var(--table-header);
   --table-border: #648286;
-  --table-text: #2c3d2c;
+  --table-text: #3c3d3c;
   --table-text-muted: #2e2121;
   --table-shadow: #0d0c0c;
   --calculated: #29e1c2;

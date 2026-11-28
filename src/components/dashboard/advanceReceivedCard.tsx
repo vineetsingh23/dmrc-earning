@@ -6,9 +6,10 @@ import { Trash2 } from 'lucide-react';
 import { cardClass,cardHeaderClass,cardHeadingClass,primaryButtonClass,tableCellClass, tableCellLeftClass, tableClass, tableHeaderCellClass, tableHeaderRowClass, tableInputClass, tableRowClass, tableTotalCellClass, tableTotalRowClass, tableWrapperClass } from '../../globalStyles';
 
 interface AdvanceReceivedCardProps {
-  listRows: string[][];                                           // [rowIndex][columnIndex]; advance received is column 1
-  onAdvanceChange: (rowIndex: number, typedValue: string) => void;
+  listRows: string[][];
   onTomNumberChange: (rowIndex: number, typedValue: string) => void;
+  onAdvanceChange: (rowIndex: number, typedValue: string) => void;
+
   onAddRow: () => void;
   onDeleteRow: (rowIndex: number) => void;
 }

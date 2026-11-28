@@ -33,6 +33,7 @@ import { handleSheetKeyDown } from "../../handlers/sheetKeyboardHandlers";
 import { Trash2 } from "lucide-react";
 import { pinnedColumnStyle } from "../sheetFrozenColumns";
 
+
 export interface SheetStyle {
   headerCellClass: string;
   headerColorClasses: string[];
@@ -54,7 +55,6 @@ const inputWidthCanvas =
   typeof document === "undefined"
     ? undefined
     : document.createElement("canvas").getContext("2d");
-
 if (inputWidthCanvas) {
   inputWidthCanvas.font =
     '14px Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -71,7 +71,6 @@ function measureEditableValueWidth(value: unknown) {
 const widestDigitWidth = Math.max(
   ...Array.from("0123456789", (digit) => measureInputTextWidth(digit)),
 );
-
 const minimumEditableColumnWidth = Math.ceil(widestDigitWidth * 6 + 24);
 
 const compactColumnWidths: Record<string, number> = {
@@ -248,7 +247,6 @@ function buildHeaderRows(
       } else {
         const leafIndex = leafIndexCounter++;
         const columnWidth = columnWidths[leafIndex];
-
         const freeze = getColumnFreezeProps(
           leafIndex,
           columnOffsets,
@@ -321,6 +319,7 @@ function buildHeaderRows(
 interface EarningSheetTableProps {
   columns: ColumnNode[];
   rowCount: number;
+  footerLabelColumnSpan?:number;
   readRow: (rowIndex: number) => RegisterRow;
   readEntryValue?: (
     rowIndex: number,
@@ -351,6 +350,7 @@ export default function EarningSheetTable({
   writeEntryValue,
   onAddRow,
   onDeleteRow,
+  footerLabelColumnSpan=2,
   minimumAdditionalRowCount = 0,
   frozenColumnCount = 2,
   pinnedRightColumnCount = 0,
@@ -575,7 +575,7 @@ export default function EarningSheetTable({
   const totalLabelWidth = leafColumns
     .slice(
       0,
-      Math.min(2, leafColumns.length),
+      Math.min(footerLabelColumnSpan, leafColumns.length),
     )
     .reduce(
       (width, _, index) =>
@@ -1328,7 +1328,7 @@ export default function EarningSheetTable({
                       columnIndex >
                         0 &&
                       columnIndex <
-                        2
+                        footerLabelColumnSpan
                     ) {
                       return null;
                     }
@@ -1403,7 +1403,7 @@ export default function EarningSheetTable({
                           isTotalLabel &&
                           mergeFooterLabel
                             ? Math.min(
-                                2,
+                                footerLabelColumnSpan,
                                 leafColumns.length,
                               )
                             : undefined

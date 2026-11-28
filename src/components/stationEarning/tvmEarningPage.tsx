@@ -25,6 +25,7 @@ export default function TvmEarningPage({ registerState,updateRegisterState, date
         columns={tvmEarningColumns}
         gridName='tvm'
         frozenColumnCount={0}
+        footerLabelColumnSpan={1}
         rowCount={registerState.tvmRowCount}
         minimumAdditionalRowCount={12}
         onDeleteRow={rowIndex =>

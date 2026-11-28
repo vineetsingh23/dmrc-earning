@@ -1,5 +1,6 @@
 import type { DetailListKind, RegisterState } from '../lib/registerTypes';
 import { effectiveDetailListRows } from '../lib/carriedLists';
+// import { tomOperators } from '../lib/businessRules';
 import { updateDetailListCell } from './detailListHandlers';
 
 // writes one typed value into a list that carries over to later dates.

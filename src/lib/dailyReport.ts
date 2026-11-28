@@ -165,7 +165,11 @@ const dayMonthYear = (isoDate: string) => `${isoDate.slice(8, 10)}-${isoDate.sli
 export function buildWhatsAppMessage(state: RegisterState, date: string, stationName: string): string {
   const figures = buildDailyReportFigures(state, date);
   const value = (fieldKey: string) => reportFieldValue(state, date, reportFields.find(field => field.fieldKey === fieldKey)!, stationName);
-  const reportDate = dayMonthYear(date);
+  // const reportDate = dayMonthYear(date);
+const nextDate = new Date(date);
+nextDate.setDate(nextDate.getDate() + 1);
+
+const reportDate = dayMonthYear(nextDate.toISOString());
   return [
     `Station : ${value('stationLabel')}`,
     `Date :${reportDate}`,

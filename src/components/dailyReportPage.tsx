@@ -30,7 +30,7 @@ interface DailyReportPageProps {
 const buttonClass =
   'rounded-xl border border-button-border bg-card px-3.5 py-1.5 font-medium transition hover:-translate-y-0.5 hover:border-ac hover:text-ac';
 const inputClass =
-  'w-full rounded-lg border border-table-border/30 bg-input-focus px-2 py-1 text-sm text-table-text outline-hidden focus:ring-2 focus:ring-focus';
+  'w-full rounded-lg border border-table-border/30 bg-calculated px-2 py-1 text-sm text-table-text outline-hidden focus:ring-2 focus:ring-focus';
 
 export default function DailyReportPage({
   registerState,
@@ -61,6 +61,7 @@ export default function DailyReportPage({
     { label: 'Total TVM UPI', value: formatRupees(paymentSummary.tvmUpi) },
     { label: 'Total UPI Earning', value: formatRupees(paymentSummary.totalUpi) },
     { label: 'Total POS Earning', value: formatRupees(paymentSummary.totalPos) },
+    { label: 'Total Cashless Earning', value: formatRupees(paymentSummary.totalPos + paymentSummary.totalUpi) },
     {
       label: 'Total Digital Payment Percentage (A)',
       value: `${paymentSummary.digitalPaymentPercent.toFixed(2)}%`,
@@ -220,7 +221,7 @@ export default function DailyReportPage({
                         )}
                         readOnly
                         aria-label={`${field.label} (calculated)`}
-                        className={`${inputClass} bg-calculated/40 font-semibold`}
+                        className={`${inputClass} bg-calculated/40! font-semibold`}
                       />
                     ) : (
                       <input
@@ -274,7 +275,7 @@ export default function DailyReportPage({
           <button type="button" className={buttonClass} onClick={copyMessage}>
             Copy message
           </button>
-          <span className="text-sm text-mu" aria-live="polite">
+          <span className="text-sm text-card-text" aria-live="polite">
             {feedback}
           </span>
         </div>
@@ -305,6 +306,8 @@ export default function DailyReportPage({
           ))}
         </div>
       </div>
+
+      
     </div>
   );
 }

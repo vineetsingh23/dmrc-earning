@@ -37,14 +37,14 @@
   --table-body: #a5e6dd;
   --table-header: #81afa2;
   --table-row-text: #282E2C;
-  --table-row-alt: #95dace;
-  --table-row-hover: #42ffc3;
+  --table-row-alt: #9bddd1;
+  --table-row-hover: #99d3c1;
   --table-footer: var(--table-header);
   --table-border: #648286;
   --table-text: #3c3d3c;
   --table-text-muted: #2e2121;
   --table-shadow: #0d0c0c;
-  --calculated: #29e1c2;
+  --calculated: #90dfd1;
   --focus: #3b82f6;
   --input-focus: #f1f0be;
 

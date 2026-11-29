@@ -288,9 +288,9 @@ body {
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
+  transition: background 240ms ease, color 240ms ease;
+  
+
 }
 
 .app-shell {

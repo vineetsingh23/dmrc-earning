@@ -7,11 +7,12 @@ export const appShellClass ="min-h-screen w-full bg-no-repeat bg-background  tra
 export const appHeaderClass ="sticky top-0 z-[70] bg-nav-header shadow-lg shadow-header-shadow backdrop-blur";
 export const appHeaderContentClass ="mx-auto grid max-w-screen grid-cols-[1fr_auto] items-center gap-x-2 gap-y-2 px-2 py-2 md:min-h-16 md:grid-cols-[1fr_auto_1fr] md:px-4";
 export const appHeaderGroupClass = "flex flex-wrap items-center gap-4";
+export const appHeaderLinkClass = "rounded-md bg-header px-3.5 py-1.5 text-sm font-medium text-button-text  transition-colors  hover:bg-header-hover  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 // export const navigationClass = "inline-flex shrink-0 items-center rounded-lg px-2 py-1.5 text-sm font-medium transition-color";
 // export const navLinkClass ="rounded-md border border-border bg-header px-3.5 py-1.5 text-sm font-medium  transition-colors hover:button-border hover:bg-header-hover  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-export const linkActiveClass ="bg-isActive text-button-text border";
+export const linkActiveClass ="bg-isActive text-white hover:none hover:bg-isActive/90 hover:text-white";
 // export const linkNotActiveClass ="border border-button-border bg-button text-button-text hover:bg-button-hover hover:border-button-border scale-95 hover:scale-100 duration-150 shadow-md shadow-button-shadow";
 export const datePickerClass = "flex gap-3 items-center justify-center px-2 py-1.5 outline-hidden bg-isActive/80 text-button-text rounded-lg border-button-border hover:bg-isActive/90"
 export const appHeaderControlsClass = "col-start-2 row-start-1 flex shrink-0 items-center justify-self-end gap-2 md:col-start-3";
@@ -77,7 +78,7 @@ export const amountInputClass = `${tableCellClass} text-right outline-none  focu
 export const summaryRowClass ="flex justify-between border-b border-dashed border-b-table-border font-semibold py-1 px-2 tracking-wide text-card-text";
 
 /* Buttons and dialogs */
-export const primaryButtonClass ="border border-button-border px-2 flex gap-4 items-center text-nowrap py-1 rounded-md bg-button text-button-text hover:bg-button-hover hover:border-button-border scale-100 hover:scale-103 duration-150 shadow-md shadow-button-shadow";
+export const primaryButtonClass ="px-3.5 flex gap-4 items-center text-nowrap py-1.5 rounded-md bg-button text-button-text hover:bg-button-hover hover:border-button-border scale-100 hover:scale-103 duration-150 shadow-md shadow-button-shadow disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-button disabled:hover:border-button-border transition-all duration-200";
 
 export const secondaryButtonClass ="rounded-lg border border-button-border bg-linear-to-r from-pink-400 via-violet-500 to-blue-400 px-3 py-1.5 font-semibold text-header transition-colors hover:button-border hover:bg-header-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 

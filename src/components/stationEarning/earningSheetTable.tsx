@@ -784,22 +784,28 @@ export default function EarningSheetTable({
 
   return (
     <>
+    <div className="top-08">
+
       {onAddRow && (
         <div className="mb-2 flex">
+          <header className="page-intro">
+                  <h1 className="page-info">CC and TOM Earning</h1>
+                </header>
           <button
             type="button"
             onClick={onAddRow}
             className={`rounded-xl border border-table-border bg-table px-3 py-1 text-sm font-medium transition hover:-translate-y-0.5 hover:table-hover ${
               isShiftGrid
-                ? "shadow-sm hover:table-hover"
-                : ""
+              ? "shadow-sm hover:table-hover"
+              : ""
             }`}
-          >
+            >
             + Add row
           </button>
         </div>
       )}
 
+      </div>
       <div
         ref={scrollContainerRef}
         onScroll={(event) => {

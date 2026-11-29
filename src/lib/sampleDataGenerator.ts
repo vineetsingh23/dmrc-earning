@@ -5,6 +5,7 @@ import { penaltySections, tomOperators } from './businessRules';
 const randomBetween = (minimum: number, maximum: number) => minimum + Math.floor(Math.random() * (maximum - minimum + 1));
 const asText = (value: number) => String(value);
 const padTwoDigits = (value: number) => String(value).padStart(2, '0');
+const tomNumbers: string[] = tomOperators.map(tomOperator => tomOperator.tomNumber);
 
 // every date of the month that contains the given date, e.g. '2026-10-16' -> '2026-10-01' ... '2026-10-31'
 export function datesOfMonth(dateInMonth: string): string[] {
@@ -16,7 +17,7 @@ export function datesOfMonth(dateInMonth: string): string[] {
 function createSampleShiftRow(rowIndex: number, facilities: StationFacilities): RegisterRow {
   const qrQuantity = randomBetween(20, 60), addValueQuantity = randomBetween(5, 25);
   const row: RegisterRow = {
-    cccNumber: `CCC ${rowIndex + 1}`, operatorName: `Operator ${rowIndex + 1}`, shiftNumber: asText(1 + (rowIndex % 3)),
+    cccNumber: `${tomNumbers[rowIndex % tomNumbers.length]}`, operatorName: `Operator${rowIndex + 1}`, shiftNumber: asText(1 + (rowIndex % 3)),
     qrSaleQuantity: asText(qrQuantity), qrSaleAmount: asText(qrQuantity * 30),
     paidExitQrQuantity: asText(randomBetween(0, 5)), paidExitQrAmount: asText(randomBetween(0, 5) * 30),
     qrRefundAmount: asText(randomBetween(0, 2) * 30),
@@ -37,7 +38,7 @@ function createSampleShiftRow(rowIndex: number, facilities: StationFacilities): 
 function createSampleTvmRow(rowIndex: number): RegisterRow {
   const qrQuantity = randomBetween(5, 30), addValueQuantity = randomBetween(3, 15), ncmcQuantity = randomBetween(0, 8), rctmQuantity = randomBetween(0, 6);
   return {
-    tvmNumber: `TVM ${rowIndex + 1}`,
+    tvmNumber: `${rowIndex + 1}`,
     tvmQrSaleQuantity: asText(qrQuantity), tvmQrSaleAmount: asText(qrQuantity * 30),
     tvmAddValueQuantity: asText(addValueQuantity), tvmAddValueAmount: asText(addValueQuantity * 200),
     tvmNcmcAddValueQuantity: asText(ncmcQuantity), tvmNcmcAddValueAmount: asText(ncmcQuantity * 150),

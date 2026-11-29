@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { CalendarDays, Moon, Settings, Sun } from 'lucide-react';
 import { navigationPages } from './navigationPages';
-import { appHeaderClass, appHeaderContentClass, appHeaderControlsClass, datePickerClass, linkActiveClass, primaryButtonClass, themeButtonClass } from '../../globalStyles';
+import { appHeaderClass, appHeaderContentClass, appHeaderControlsClass, appHeaderLinkClass, datePickerClass, linkActiveClass, primaryButtonClass, themeButtonClass } from '../../globalStyles';
 
 interface AppHeaderProps {
   stationName: string;
@@ -46,7 +46,7 @@ export default function AppHeader({
                 to={path}
                 end={path === '/'}
                 className={({ isActive }) =>
-                  `${primaryButtonClass} self-center justify-center ${
+                  `${appHeaderLinkClass} self-center justify-center ${
                     isActive ? linkActiveClass : ''
                   }`
                 }

@@ -10,47 +10,47 @@
 :root {
   color-scheme: light;
   /*  common colors used anywhere */
-  --background: linear-gradient(to right, #c4c5c6, #9da784, #d1cfcf);
-  --page-info: linear-gradient(to top, #850808, #064b60, #6d0960);
+  --background: linear-gradient(to right, #dcdddf, #ffffff, #f0ecec);
+  --page-info: linear-gradient(to top, #e20404, #ac160b, #6d0911);
   --primary: #0c3eb4;
   --primary-foreground: #726b6b;
   --watermark-img: #ffffff;
 
-  --nav-header: linear-gradient(to left, #a09d80, #c9c092, #37aaa4);
+  --nav-header: linear-gradient(to left, #fcfcfc, #ffffff, #ececec);
   --header-muted: #3c4b5a;
-  --header-hover: #373a3d;
+  --header-hover: #b6dbff;
   --header-border: var(--card-border);
   --header-shadow: var(--card-shadow);
 
   /* card colors */
-  --card: linear-gradient(to top right, #e88a42, #fefff8, #10877b);
-  --card-text: #4b057a;
-  --card-border: #f27611;
+  --card: linear-gradient(to top right, #fcfaf9, #fefff8, #f1faf9);
+  --card-text: #6b03b1;
+  --card-border: #b6b5b4;
   --card-shadow: rgb(52, 30, 30);
   --card-hover: #rgb(223, 223, 223);
   --card-header: inherit;
   --muted: #212425;
-  --header-text: #534a3d;
+  --header-text: #ac0e0e;
   --big-number: #7916c0;
 
   /* table colors */
-  --table-body: #a5e6dd;
-  --table-header: #81afa2;
+  --table-body: #ffffff;
+  --table-header: #caf3f8;
   --table-row-text: #282E2C;
-  --table-row-alt: #9bddd1;
-  --table-row-hover: #99d3c1;
+  --table-row-alt: #f3f9fa;
+  --table-row-hover: #fdcac1;
   --table-footer: var(--table-header);
   --table-border: #648286;
-  --table-text: #3c3d3c;
+  --table-text: #303030;
   --table-text-muted: #2e2121;
   --table-shadow: #0d0c0c;
-  --calculated: #90dfd1;
+  --calculated: #f3cdb7;
   --focus: #3b82f6;
   --input-focus: #f1f0be;
 
   /* Buttons */
-  --button: #cc0c3c;
-  --button-text: #ffffff;
+  --button:linear-gradient(to right, #f3f3f3, #29e3fc);
+  --button-text: #181752;
   --button-hover: #0d4749;
   --button-border: #eb1313;
   --button-shadow: var(--card-shadow);
@@ -200,7 +200,7 @@
   --color-calculated: var(--calculated);
 
   /* button */
-  --color-button: var(--button);
+  --background-image-button: var(--button);
   --color-button-text: var(--button-text);
   --color-button-border: var(--button-border);
   --color-button-hover: var(--button-hover);

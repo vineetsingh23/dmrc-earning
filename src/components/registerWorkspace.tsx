@@ -470,9 +470,7 @@ export default function RegisterWorkspace({
             path="/shift-entry"
             element={
               <div className="space-y-4">
-                <header className="page-intro">
-                  <h1 className="page-info">CC and TOM Earning</h1>
-                </header>
+                
                <EarningSheetTable
   columns={visibleShiftColumns}
   frozenColumnCount={2}
@@ -561,9 +559,7 @@ export default function RegisterWorkspace({
             path="/tvm-earning"
             element={
               <div className="space-y-4">
-                <header className="page-intro">
-                 <h1 className="page-info">TVM Earning</h1>
-                </header>
+               
                 <TvmEarningPage
                 
                   registerState={registerState}

@@ -14,13 +14,13 @@ export default defineConfig(({ mode }) => ({
       filename: 'dmrc-sw.js',
       injectRegister: false,
       // Apply newly deployed app builds automatically instead of leaving users on a stale PWA version.
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       manifest: {
         name: 'DMRC Station Earnings',
         short_name: 'DMRC Earnings',
         description: 'Station earnings and cash register',
-        theme_color: '#2563eb',
-        background_color: '#e8ebef',
+        theme_color: '#ded410',
+        background_color: '#cc102c',
         display: 'standalone',
         start_url: '/',
         scope: '/',
@@ -30,6 +30,7 @@ export default defineConfig(({ mode }) => ({
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
+           
           },
           {
             src: '/pwa-icon-512.png',

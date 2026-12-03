@@ -199,11 +199,11 @@ export default function MiscEntryCard({
         <table className={`${tableClass} w-full min-w-0 table-fixed`}>
           <colgroup>
             {showActionColumn && <col className="w-[10%]" />}
-            <col className="w-[15%]" />
-            <col className={showActionColumn ? "w-[24%]" : "w-[28%]"} />
-            <col className={showActionColumn ? "w-[12%]" : "w-[14%]"} />
-            <col className={showActionColumn ? "w-[17%]" : "w-[19%]"} />
-            <col className={showActionColumn ? "w-[17%]" : "w-[19%]"} />
+            <col className={showActionColumn ? "w-[15%]" : "w-[19%]"} />
+            <col className={showActionColumn ? "w-[24%]" : "w-[25%]"} />
+            <col className={showActionColumn ? "w-[14%]" : "w-[16%]"} />
+            <col className={showActionColumn ? "w-[18%]" : "w-[20%]"} />
+            <col className={showActionColumn ? "w-[19%]" : "w-[20%]"} />
           </colgroup>
           <thead className={tableHeaderRowClass}>
             <tr>

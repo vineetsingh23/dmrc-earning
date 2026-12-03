@@ -30,6 +30,7 @@ import {
   tableWrapperClass,
 } from "../../globalStyles";
 import { PlusIcon, Trash2 } from "lucide-react";
+import DatePickerInput from "../datePickerInput";
 
 interface MiscEntryCardProps {
   title: string;
@@ -71,6 +72,12 @@ export default function MiscEntryCard({
   const minimumAdditionalRowCount = 6;
   const showActionColumn = rowCount > minimumAdditionalRowCount;
 const originalRowsRef = useRef<Map<number, string[]>>(new Map());
+const formatEntryDate = (dateText: string) => {
+  const isoDate = isoDateOfText(dateText);
+  if (!isoDate) return dateText;
+  const [year, month, day] = isoDate.split("-");
+  return `${day}-${month}-${year}`;
+};
 
 const handleRowFocus = (rowIndex: number) => {
   if (!originalRowsRef.current.has(rowIndex)) {
@@ -196,11 +203,11 @@ const handleRowBlur = (
         <table className={`${tableClass} w-full min-w-0 table-fixed`}>
           <colgroup>
             {showActionColumn && <col className="w-[10%]" />}
-            <col className={showActionColumn ? "w-[15%]" : "w-[17%]"} />
-            <col className={showActionColumn ? "w-[24%]" : "w-[27%]"} />
-            <col className={showActionColumn ? "w-[14%]" : "w-[16%]"} />
-            <col className={showActionColumn ? "w-[18%]" : "w-[20%]"} />
-            <col className={showActionColumn ? "w-[19%]" : "w-[20%]"} />
+            <col className="w-[15%]" />
+            <col className={showActionColumn ? "w-[24%]" : "w-[28%]"} />
+            <col className={showActionColumn ? "w-[12%]" : "w-[14%]"} />
+            <col className={showActionColumn ? "w-[17%]" : "w-[19%]"} />
+            <col className={showActionColumn ? "w-[17%]" : "w-[19%]"} />
           </colgroup>
           <thead className={tableHeaderRowClass}>
             <tr>
@@ -244,7 +251,7 @@ const handleRowBlur = (
                       )}
                     </td>
                   )}
-                  <td className={`${tableCellClass} min-w-0 py-0 text-left`}>
+                  <td className={`${tableCellClass} !px-0.5 min-w-0 py-0 text-left`}>
                     {[
                       miscColumnIndex.date,
                       miscColumnIndex.name,
@@ -253,7 +260,7 @@ const handleRowBlur = (
                     ].some((columnIndex) =>
                       (rows[rowIndex]?.[columnIndex] ?? "").trim(),
                     ) ? (
-                      <input
+                      <DatePickerInput
                         type="date"
                         data-grid={kind}
                         data-row={rowIndex}
@@ -263,15 +270,22 @@ const handleRowBlur = (
                             rows[rowIndex]?.[miscColumnIndex.date] ?? "",
                           ) ?? ""
                         }
-                        onChange={(event) =>
+                        displayValue={formatEntryDate(
+                          rows[rowIndex]?.[miscColumnIndex.date] ?? "",
+                        )}
+                        wrapperClassName="flex h-9 min-w-0 items-center justify-between gap-2 focus-within:rounded focus-within:ring-2 focus-within:ring-focus"
+                        displayValueClassName="min-w-0 flex-1 whitespace-nowrap font-medium text-card-text"
+                        onChange={(value) =>
                           onCellChange(
                             rowIndex,
                             miscColumnIndex.date,
-                            event.target.value,
+                            value,
                           )
                         }
-                        className={`${tableInputClass} min-w-0 cursor-pointer text-card-text [color-scheme:light] dark:[color-scheme:dark]`}
-                        aria-label={`Date for row ${rowIndex + 1}`}
+                        ariaLabel={`Date for row ${rowIndex + 1}`}
+                        className=""
+                        iconButtonClassName="inline-flex shrink-0 items-center justify-center rounded p-0 text-primary transition hover:bg-input-focus"
+                        iconClassName="size-3.5"
                       />
                     ) : null}
                   </td>

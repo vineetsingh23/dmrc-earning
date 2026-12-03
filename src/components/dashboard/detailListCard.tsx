@@ -2,6 +2,7 @@ import type { DetailListKind } from "../../lib/registerTypes";
 import { penaltySections } from "../../lib/businessRules";
 import { handleSheetKeyDown } from "../../handlers/sheetKeyboardHandlers";
 import { Trash2 } from "lucide-react";
+import DatePickerInput from "../datePickerInput";
 import {
   tableCellClass,
   tableHeaderCellClass,
@@ -89,9 +90,29 @@ function formatPenaltyDateTime(value: string) {
   return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4, 8)} & ${digits.slice(8, 10)}:${digits.slice(10, 12)}`;
 }
 
+function penaltyDateTimeInputValue(value: string) {
+  const formatted = formatPenaltyDateTime(value);
+  const parts = /^(\d{2})-(\d{2})-(\d{4}) & (\d{2}):(\d{2})$/.exec(
+    formatted,
+  );
+  if (!parts) return "";
+
+  const [, day, month, year, hours, minutes] = parts;
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+function penaltyDateTimeStoredValue(value: string) {
+  const parts =
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if (!parts) return "";
+
+  const [, year, month, day, hours, minutes] = parts;
+  return `${day}-${month}-${year} & ${hours}:${minutes}`;
+}
+
 function penaltyColumnClass(columnIndex: number) {
   if (columnIndex === 0) return "w-[120px]";
-  if (columnIndex === 1) return "w-[120px]";
+  if (columnIndex === 1) return "w-[150px]";
   if (columnIndex === 2) return "w-[120px]";
   if (columnIndex === 3) return "w-[210px]";
   if (columnIndex === 4) return "w-[140px]";
@@ -328,38 +349,35 @@ export default function DetailListCard({
                             </option>
                           ))}
                         </select>
+                      ) : listKind === "penaltyDetails" &&
+                        columnIndex === penaltyDateTimeColumnIndex ? (
+                        <DatePickerInput
+                          data-grid={listKind}
+                          data-row={rowIndex}
+                          data-column={columnIndex}
+                          type="datetime-local"
+                          value={penaltyDateTimeInputValue(
+                            listRows[rowIndex]?.[columnIndex] ?? "",
+                          )}
+                          onChange={(value) => {
+                            const storedValue =
+                              penaltyDateTimeStoredValue(value);
+                            if (!value || storedValue) {
+                              onCellChange(rowIndex, columnIndex, storedValue);
+                            }
+                          }}
+                          ariaLabel={`Date and time for penalty row ${rowIndex + 1}`}
+                          wrapperClassName="flex h-full min-w-0 items-center"
+                          iconButtonClassName="inline-flex h-full shrink-0 items-center justify-center px-2 text-primary transition hover:bg-input-focus"
+                          className={`${detailListInputClass} min-w-0 flex-1 text-center`}
+                        />
                       ) : (
                         <input
                           data-grid={listKind}
                           data-row={rowIndex}
                           data-column={columnIndex}
-                          value={
-                            listKind === "penaltyDetails" &&
-                            columnIndex === penaltyDateTimeColumnIndex
-                              ? formatPenaltyDateTime(
-                                  listRows[rowIndex]?.[columnIndex] ?? "",
-                                )
-                              : (listRows[rowIndex]?.[columnIndex] ?? "")
-                          }
-                          placeholder={
-                            listKind === "penaltyDetails" &&
-                            columnIndex === penaltyDateTimeColumnIndex
-                              ? "DD-MM-YYYY HH:MM"
-                              : ""
-                          }
+                          value={listRows[rowIndex]?.[columnIndex] ?? ""}
                           onFocus={(event) => event.target.select()}
-                          onBlur={(event) => {
-                            if (
-                              listKind === "penaltyDetails" &&
-                              columnIndex === penaltyDateTimeColumnIndex
-                            ) {
-                              onCellChange(
-                                rowIndex,
-                                columnIndex,
-                                formatPenaltyDateTime(event.target.value),
-                              );
-                            }
-                          }}
                           onChange={(event) =>
                             onCellChange(
                               rowIndex,

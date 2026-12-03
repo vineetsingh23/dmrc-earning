@@ -20,7 +20,7 @@ interface StationStatisticsCardProps {
 
 type BestDay = { date: string; amount: number } | null;
 
-export function findBestDay(
+function findBestDay(
   dates: string[],
   measureOfDate: (entryDate: string) => number,
 ): BestDay {

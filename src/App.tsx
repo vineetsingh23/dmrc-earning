@@ -11,6 +11,7 @@ export default function App() {
   const loggedInStation = stations.find(station => station.name === loggedInStationName);
 
   const page = loggedInStation ? (
+  
     <RegisterWorkspace
       key={loggedInStation.name}
       station={loggedInStation}

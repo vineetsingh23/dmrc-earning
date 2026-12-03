@@ -14,10 +14,19 @@ export function datesOfMonth(dateInMonth: string): string[] {
   return Array.from({ length: dayCount }, (_, dayIndex) => `${dateInMonth.slice(0, 7)}-${padTwoDigits(dayIndex + 1)}`);
 }
 
+// if tomNumber == 80 or 81, then add CC as prefix, otherwise TOM as prefix, e.g. 80 -> CC-80, 82 -> TOM-82, add prefix automatically 
+// when i type 80 it should show CC80, when i type 82 it should show CC-82, and when i type 51 it should show TOM-51
+
+export function tomNumberWithPrefix(tomNumber: string): string {
+  const number = parseInt(tomNumber, 10);
+  const prefix = number === 80 || number === 81 ? 'CC' : 'TOM';
+  return `${prefix}-${tomNumber}`;
+}
+
 function createSampleShiftRow(rowIndex: number, facilities: StationFacilities): RegisterRow {
   const qrQuantity = randomBetween(20, 60), addValueQuantity = randomBetween(5, 25);
   const row: RegisterRow = {
-    cccNumber: `${tomNumbers[rowIndex % tomNumbers.length]}`, operatorName: `Operator${rowIndex + 1}`, shiftNumber: asText(1 + (rowIndex % 3)),
+    cccNumber: tomNumberWithPrefix(tomNumbers[rowIndex % tomNumbers.length]), operatorName: `Operator${rowIndex + 1}`, shiftNumber: asText(1 + (rowIndex % 3)),
     qrSaleQuantity: asText(qrQuantity), qrSaleAmount: asText(qrQuantity * 30),
     paidExitQrQuantity: asText(randomBetween(0, 5)), paidExitQrAmount: asText(randomBetween(0, 5) * 30),
     qrRefundAmount: asText(randomBetween(0, 2) * 30),

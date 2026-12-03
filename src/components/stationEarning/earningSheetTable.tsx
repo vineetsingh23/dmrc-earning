@@ -1004,10 +1004,10 @@ export default function EarningSheetTable({
                               1
                             }`}
                             title="Delete added row"
-                            className="inline-flex items-center justify-center rounded-md text-danger transition hover:bg-danger/10"
+                            className="inline-flex items-center justify-center rounded-md text-gray-500 transition hover:bg-danger/10"
                           >
                             <Trash2
-                              className="size-5 text-danger-text"
+                              className="size-5"
                               aria-hidden="true"
                             />
                           </button>

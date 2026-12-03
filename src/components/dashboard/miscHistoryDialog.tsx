@@ -1,7 +1,8 @@
 
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, History, CalendarDays, Filter, NotebookDot } from 'lucide-react';
+import { X, History, Filter, NotebookDot } from 'lucide-react';
+import DatePickerInput from '../datePickerInput';
 
 import type {
   MiscKind,
@@ -169,13 +170,16 @@ export default function MiscHistoryDialog({
               From date
             </label>
 
-            <input
+            <DatePickerInput
               id="misc-history-from"
               type="date"
               value={fromDate}
               max={toDate || undefined}
-              onChange={event => setFromDate(event.target.value)}
-              className="h-10 rounded-lg border border-border bg-input-background px-3 text-sm text-card-text shadow-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/30"
+              onChange={setFromDate}
+              ariaLabel="From date"
+              wrapperClassName="flex h-10 min-w-0 items-center overflow-hidden rounded-lg border border-border bg-input-background shadow-sm transition focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30"
+              className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-card-text outline-none"
+              iconButtonClassName="inline-flex h-full shrink-0 items-center justify-center px-3 text-primary transition hover:bg-input-focus"
             />
           </div>
 
@@ -187,13 +191,16 @@ export default function MiscHistoryDialog({
               To date
             </label>
 
-            <input
+            <DatePickerInput
               id="misc-history-to"
               type="date"
               value={toDate}
               min={fromDate || undefined}
-              onChange={event => setToDate(event.target.value)}
-              className="h-10 rounded-lg border border-border bg-input-background px-3 text-sm text-card-text shadow-sm outline-none transition focus:border-focus focus:ring-2 focus:ring-focus/30"
+              onChange={setToDate}
+              ariaLabel="To date"
+              wrapperClassName="flex h-10 min-w-0 items-center overflow-hidden rounded-lg border border-border bg-input-background shadow-sm transition focus-within:border-focus focus-within:ring-2 focus-within:ring-focus/30"
+              className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-card-text outline-none"
+              iconButtonClassName="inline-flex h-full shrink-0 items-center justify-center px-3 text-primary transition hover:bg-input-focus"
             />
           </div>
 

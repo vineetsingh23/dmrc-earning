@@ -12,13 +12,6 @@ import {
   miscRowCountOf,
 } from '../lib/miscEntries';
 
-// const columnNames = [
-//   'Date',
-//   'Equipment or Person Name',
-//   'Amount',
-//   'Remarks',
-// ];
-
 function addMiscHistory(
   state: RegisterState,
   entry: Omit<MiscHistoryEntry, 'id' | 'timestamp'>

@@ -1,8 +1,8 @@
-import { useRef } from 'react';
 import { NavLink } from 'react-router-dom';
-import { CalendarDays, Moon, Settings, Sun } from 'lucide-react';
+import { Moon, Settings, Sun } from 'lucide-react';
 import { navigationPages } from './navigationPages';
 import { appHeaderClass, appHeaderContentClass, appHeaderControlsClass, datePickerClass, linkActiveClass, primaryButtonClass, themeButtonClass } from '../../globalStyles';
+import DatePickerInput from '../datePickerInput';
 
 interface AppHeaderProps {
   stationName: string;
@@ -21,12 +21,6 @@ export default function AppHeader({
   onToggleDarkMode,
   showNavigation = true,
 }: AppHeaderProps) {
-  const dateInputReference = useRef<HTMLInputElement>(null);
-
-  const openDatePicker = () => {
-    try { dateInputReference.current?.showPicker(); } catch { dateInputReference.current?.focus(); }
-  };
-
   return (
     <header className={appHeaderClass}>
       <div className={appHeaderContentClass}>
@@ -58,19 +52,16 @@ export default function AppHeader({
         )}
 
         <div className={appHeaderControlsClass}>
-          <div className={datePickerClass}>
-            <button type="button" onClick={openDatePicker} aria-label="Open calendar" className="inline-flex items-center justify-center">
-              <CalendarDays className="size-6" aria-hidden="true"/>
-            </button>
-            <input
-              ref={dateInputReference}
-              type="date"
-              aria-label="Select date"
-              value={selectedDate}
-              onChange={event => onDateChange(event.target.value)}
-              className='date-input'
-            />
-          </div>
+          <DatePickerInput
+            type="date"
+            ariaLabel="Select date"
+            value={selectedDate}
+            onChange={onDateChange}
+            wrapperClassName={datePickerClass}
+            iconButtonClassName="inline-flex items-center justify-center text-button-text"
+            iconClassName="size-6"
+            className="date-input"
+          />
           {showNavigation && (
             <NavLink
               to="/settings"

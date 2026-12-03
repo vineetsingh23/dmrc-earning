@@ -409,18 +409,12 @@ button:not(:disabled) {
   }
 }
 
-/* The calendar icon is drawn by Lucide; make the date field its hit area. */
-.date-input {
-  position: relative;
-}
-
-.date-input::-webkit-calendar-picker-indicator {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+/* Use the Lucide trigger instead of the browser's built-in picker glyph. */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
 }
 
 .sheet-sticky-header {

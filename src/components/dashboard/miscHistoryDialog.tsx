@@ -1,7 +1,7 @@
 
 import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, History, CalendarDays, Filter } from 'lucide-react';
+import { X, History, CalendarDays, Filter, NotebookDot } from 'lucide-react';
 
 import type {
   MiscKind,
@@ -231,7 +231,7 @@ export default function MiscHistoryDialog({
           </button>
 
           <div className="ml-auto flex h-10 items-center gap-2 rounded-xl border border-border bg-card-header px-3 text-sm text-card-text shadow-sm">
-            <CalendarDays size={16} className="text-primary" />
+            <NotebookDot size={16} className="text-primary" />
             <span className="font-semibold">
               {filteredHistory.length} <span className="font-normal">record</span>
               {filteredHistory.length !== 1 ? 's' : ''}

@@ -8,7 +8,7 @@ import {
 } from "../lib/businessRules";
 import { effectiveDetailListRows } from "../lib/carriedLists";
 import { addCarriedDetailListRow, deleteCarriedDetailListRow, updateCarriedDetailListCell } from "../handlers/carriedListsHandlers";
-import { addMiscRow, deleteMiscRow, updateMiscEntryCell } from "../handlers/miscEntryHandlers";
+import { addMiscRow, deleteMiscRow, updateMiscEntryCell,commitMiscEntryRow } from "../handlers/miscEntryHandlers";
 import { miscRowCountOf, miscRowsOf, type MiscKind } from "../lib/miscEntries";
 import MiscEntryCard from "./dashboard/miscEntryCard";
 import { updateDetailListCell } from "../handlers/detailListHandlers";
@@ -145,16 +145,24 @@ export default function RegisterWorkspace({
       }
     />
   );
-  const renderMiscCard = (title: string, kind: MiscKind) => (
-    <MiscEntryCard
-      title={title}
-      kind={kind}
-      rows={miscRowsOf(registerState, kind)}
-      rowCount={miscRowCountOf(registerState, kind)}
-      selectedDate={selectedDate}
-      countedTotal={
-        kind === "miscDebit" ? figures.miscDebitTotal : figures.miscCreditTotal
-      }
+ const renderMiscCard = (title: string, kind: MiscKind) => (
+  <MiscEntryCard
+    title={title}
+    kind={kind}
+    onRowCommit={(rowIndex, originalRow) =>
+      updateRegisterState((draftState) =>
+        commitMiscEntryRow(draftState, kind, rowIndex, originalRow),
+      )
+    }
+    rows={miscRowsOf(registerState, kind)}
+    rowCount={miscRowCountOf(registerState, kind)}
+    selectedDate={selectedDate}
+    history={registerState.miscHistory ?? []}
+    countedTotal={
+      kind === "miscDebit"
+        ? figures.miscDebitTotal
+        : figures.miscCreditTotal
+    }
       onCellChange={(rowIndex, columnIndex, newValue) =>
         updateRegisterState((draftState) =>
           updateMiscEntryCell(
@@ -470,8 +478,19 @@ export default function RegisterWorkspace({
             path="/shift-entry"
             element={
               <div className="space-y-4">
-                <header className="page-intro">
+                <header className="page-intro flex items-center justify-between gap-4">
                   <h1 className="page-info">CC and TOM Earning</h1>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateRegisterState((draftState) => {
+                        draftState.shiftRowCount += 1;
+                      })
+                    }
+                    className={primaryButtonClass}
+                  >
+                    + Add row
+                  </button>
                 </header>
                <EarningSheetTable
   columns={visibleShiftColumns}
@@ -541,19 +560,6 @@ export default function RegisterWorkspace({
     })
   }
 />
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateRegisterState((draftState) => {
-                        draftState.shiftRowCount += 1;
-                      })
-                    }
-                    className={primaryButtonClass}
-                  >
-                    + Add row
-                  </button>
-                </div>
               </div>
             }
           />
@@ -561,8 +567,19 @@ export default function RegisterWorkspace({
             path="/tvm-earning"
             element={
               <div className="space-y-4">
-                <header className="page-intro">
-                 <h1 className="page-info">TVM Earning</h1>
+                <header className="page-intro flex items-center justify-between gap-4">
+                  <h1 className="page-info">TVM Earning</h1>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateRegisterState((draftState) => {
+                        draftState.tvmRowCount += 1;
+                      })
+                    }
+                    className={primaryButtonClass}
+                  >
+                    + Add row
+                  </button>
                 </header>
                 <TvmEarningPage
                 

@@ -1,7 +1,12 @@
 import { formatRupees } from "../../lib/earningCalculations";
 import { parseNumber } from "../../lib/earningColumns";
+import { useState,useRef } from 'react';
+import type { MiscHistoryEntry } from '../../lib/registerTypes';
+import MiscHistoryDialog from './miscHistoryDialog';
+import { History } from 'lucide-react';
 import {
   entryCountsOnDate,
+  isoDateOfText,
   miscColumnIndex,
   runningTotalsOfRows,
   type MiscKind,
@@ -29,6 +34,7 @@ import { PlusIcon, Trash2 } from "lucide-react";
 interface MiscEntryCardProps {
   title: string;
   kind: MiscKind;
+  history: MiscHistoryEntry[];
   rows: string[][]; // every entry of the ledger: date, name, amount, remark
   rowCount: number;
   selectedDate: string;
@@ -40,19 +46,23 @@ interface MiscEntryCardProps {
   ) => void;
   onAddRow: () => void;
   onDeleteRow: (rowIndex: number) => void;
+  onRowCommit: (rowIndex: number, originalRow: string[]) => void;
 }
 
 export default function MiscEntryCard({
   title,
   kind,
   rows,
+  history,
   rowCount,
   selectedDate,
   countedTotal,
   onCellChange,
   onAddRow,
   onDeleteRow,
+  onRowCommit,
 }: MiscEntryCardProps) {
+  const [showHistory, setShowHistory] = useState(false);
   const runningTotals = runningTotalsOfRows(rows, rowCount);
   const amountTotal = rows.reduce(
     (total, row) => total + parseNumber(row?.[miscColumnIndex.amount]),
@@ -60,6 +70,39 @@ export default function MiscEntryCard({
   );
   const minimumAdditionalRowCount = 6;
   const showActionColumn = rowCount > minimumAdditionalRowCount;
+const originalRowsRef = useRef<Map<number, string[]>>(new Map());
+
+const handleRowFocus = (rowIndex: number) => {
+  if (!originalRowsRef.current.has(rowIndex)) {
+    originalRowsRef.current.set(
+      rowIndex,
+      [...(rows[rowIndex] ?? [])]
+    );
+  }
+};
+
+const handleRowBlur = (
+  event: React.FocusEvent<HTMLTableRowElement>,
+  rowIndex: number
+) => {
+  // Moving between cells in the same row should not commit.
+  const nextTarget = event.relatedTarget;
+
+  if (
+    nextTarget instanceof Node &&
+    event.currentTarget.contains(nextTarget)
+  ) {
+    return;
+  }
+
+  const originalRow = originalRowsRef.current.get(rowIndex);
+
+  if (originalRow) {
+    onRowCommit(rowIndex, originalRow);
+    originalRowsRef.current.delete(rowIndex);
+  }
+};
+
 
   // one typed cell; the data-* labels are what the arrow keys use to find the next cell
   const typedCell = (
@@ -122,14 +165,31 @@ export default function MiscEntryCard({
 
       {/* Card Header */}
       <div className={cardHeaderClass}>
-        <h2 className={cardHeadingClass}>
-          <span className="h-2 w-2 rounded-full bg-danger mr-3"></span>
-          {title}
-        </h2>
-        <button type="button" onClick={onAddRow} className={primaryButtonClass}>
-          <PlusIcon size={18} className="inline-block" /> Add row
-        </button>
-      </div>
+  <h2 className={cardHeadingClass}>
+    <span className="h-2 w-2 rounded-full bg-danger mr-3"></span>
+    {title}
+  </h2>
+
+  <div className="flex flex-wrap gap-2">
+    <button
+      type="button"
+      onClick={() => setShowHistory(true)}
+      className={primaryButtonClass}
+    >
+      <History size={16} />
+      History
+    </button>
+
+    <button
+      type="button"
+      onClick={onAddRow}
+      className={primaryButtonClass}
+    >
+      <PlusIcon size={18} />
+      Add row
+    </button>
+  </div>
+</div>
 
       {/* Table Section */}
       <div className={`${tableWrapperClass} overflow-hidden`}>
@@ -165,6 +225,8 @@ export default function MiscEntryCard({
               return (
                 <tr
                   key={rowIndex}
+                  onFocus={() => handleRowFocus(rowIndex)}
+                  onBlur={(event) => handleRowBlur(event, rowIndex)}
                   className={`${tableRowClass}${isCounted ? "" : "bg-inp opacity-50"}`}
                 >
                   {showActionColumn && (
@@ -182,7 +244,37 @@ export default function MiscEntryCard({
                       )}
                     </td>
                   )}
-                  {typedCell(rowIndex, miscColumnIndex.date)}
+                  <td className={`${tableCellClass} min-w-0 py-0 text-left`}>
+                    {[
+                      miscColumnIndex.date,
+                      miscColumnIndex.name,
+                      miscColumnIndex.amount,
+                      miscColumnIndex.remark,
+                    ].some((columnIndex) =>
+                      (rows[rowIndex]?.[columnIndex] ?? "").trim(),
+                    ) ? (
+                      <input
+                        type="date"
+                        data-grid={kind}
+                        data-row={rowIndex}
+                        data-column={miscColumnIndex.date}
+                        value={
+                          isoDateOfText(
+                            rows[rowIndex]?.[miscColumnIndex.date] ?? "",
+                          ) ?? ""
+                        }
+                        onChange={(event) =>
+                          onCellChange(
+                            rowIndex,
+                            miscColumnIndex.date,
+                            event.target.value,
+                          )
+                        }
+                        className={`${tableInputClass} min-w-0 cursor-pointer text-card-text [color-scheme:light] dark:[color-scheme:dark]`}
+                        aria-label={`Date for row ${rowIndex + 1}`}
+                      />
+                    ) : null}
+                  </td>
                   {typedCell(rowIndex, miscColumnIndex.name)}
                   {typedCell(rowIndex, miscColumnIndex.amount, true)}
                   <td className={`${tableCellClass} min-w-0 break-all`}>
@@ -231,6 +323,14 @@ export default function MiscEntryCard({
           )}
         </span>
       </div>
+      {showHistory && (
+  <MiscHistoryDialog
+    title={title}
+    kind={kind}
+    history={history}
+    onClose={() => setShowHistory(false)}
+  />
+)}
     </div>
   );
 }

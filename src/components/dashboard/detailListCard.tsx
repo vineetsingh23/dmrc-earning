@@ -205,7 +205,7 @@ export default function DetailListCard({
                           onClick={() => onDeleteRow(rowIndex)}
                           aria-label={`Delete added row ${rowIndex - detailListRowCount + 1}`}
                           title="Delete added row"
-                          className="inline-flex size-5 items-center justify-center rounded-md text-danger-text transition hover:bg-danger/10"
+                          className="inline-flex size-5 rounded-md text-gray-500 transition hover:bg-danger/10 items-center justify-center w-full"
                         >
                           <Trash2 className="size-5" aria-hidden="true" />
                         </button>
@@ -402,7 +402,7 @@ export default function DetailListCard({
                 )}
                 <td
                   colSpan={penaltyAmountColumnIndex}
-                  className={`${tableCellLeftClass} font-bold text-left`}
+                  className={`${tableCellLeftClass} font-bold! text-left! px-9!`}
                 >
                   Total
                 </td>

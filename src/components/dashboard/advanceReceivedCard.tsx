@@ -53,7 +53,7 @@ export default function AdvanceReceivedCard({ listRows, onAdvanceChange, onTomNu
                         onClick={() => onDeleteRow(rowIndex)}
                         aria-label={`Delete added row ${rowIndex - tomOperators.length + 1}`}
                         title="Delete added row"
-                        className="inline-flex  shrink-0 items-center justify-center rounded-md text-danger-text transition hover:bg-danger/10"
+                        className="inline-flex  shrink-0 items-center justify-center rounded-md text-gray-500 w-full transition hover:bg-danger/10"
                       >
                         <Trash2 className="size-5" aria-hidden="true"/>
                       </button>

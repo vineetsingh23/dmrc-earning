@@ -244,9 +244,9 @@ const handleRowBlur = (
                           onClick={() => onDeleteRow(rowIndex)}
                           aria-label={`Delete added row ${rowIndex - minimumAdditionalRowCount + 1}`}
                           title="Delete added row"
-                          className="inline-flex items-center justify-center rounded-md text-danger transition hover:bg-danger/10"
+                          className="inline-flex items-center justify-center rounded-md text-gray-500 transition w-full hover:bg-danger/10"
                         >
-                          <Trash2 className="size-5 text-danger-text" aria-hidden="true" />
+                          <Trash2 className="size-5" aria-hidden="true" />
                         </button>
                       )}
                     </td>

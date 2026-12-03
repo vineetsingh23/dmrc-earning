@@ -368,8 +368,8 @@ export default function DetailListCard({
                           }}
                           ariaLabel={`Date and time for penalty row ${rowIndex + 1}`}
                           wrapperClassName="flex h-full min-w-0 items-center"
-                          iconButtonClassName="inline-flex h-full shrink-0 items-center justify-center px-2 text-primary transition hover:bg-input-focus"
-                          className={`${detailListInputClass} min-w-0 flex-1 text-center`}
+                          iconButtonClassName="inline-flex h-full shrink-0 items-center justify-center px-2 text-primary transition"
+                          className={`${detailListInputClass} min-w-0 flex-1 bg-transparent! text-center outline-none! focus:bg-transparent! focus:outline-none! focus:ring-0! ${columnTextAlignmentClass(columnIndex)}`}
                         />
                       ) : (
                         <input

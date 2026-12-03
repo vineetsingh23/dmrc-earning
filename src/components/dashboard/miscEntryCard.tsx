@@ -273,7 +273,7 @@ const handleRowBlur = (
                         displayValue={formatEntryDate(
                           rows[rowIndex]?.[miscColumnIndex.date] ?? "",
                         )}
-                        wrapperClassName="flex h-9 min-w-0 items-center justify-between gap-2 focus-within:rounded focus-within:ring-2 focus-within:ring-focus"
+                        wrapperClassName="flex h-9 min-w-0 items-center justify-between gap-2"
                         displayValueClassName="min-w-0 flex-1 whitespace-nowrap font-medium text-card-text"
                         onChange={(value) =>
                           onCellChange(
@@ -284,7 +284,7 @@ const handleRowBlur = (
                         }
                         ariaLabel={`Date for row ${rowIndex + 1}`}
                         className=""
-                        iconButtonClassName="inline-flex shrink-0 items-center justify-center rounded p-0 text-primary transition hover:bg-input-focus"
+                        iconButtonClassName="inline-flex shrink-0 items-center justify-center rounded p-0 text-primary transition"
                         iconClassName="size-3.5"
                       />
                     ) : null}

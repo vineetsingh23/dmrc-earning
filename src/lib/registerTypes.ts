@@ -8,6 +8,20 @@ export interface BankTransfer{
     sentAt:string | null;
 }
 
+export type MiscHistoryAction = 'added' | 'edited' | 'deleted';
+
+export interface MiscHistoryEntry {
+  id: string;
+  kind: MiscKind;
+  action: MiscHistoryAction;
+  rowIndex: number;
+  columnName: string;
+  oldValue: string;
+  newValue: string;
+  rowSnapshot: string[];
+  timestamp: string;
+}
+
 export interface RegisterState {
     shiftRowCount:number;
     tvmRowCount:number;
@@ -16,6 +30,7 @@ export interface RegisterState {
     tvmEntries: Record<string, Record<number, RegisterRow>>;
     detailLists: Record<string, Partial<Record<DetailListKind, string[][]>>>;
     cashCounts: Record<string, Record<string, number>>;
+    miscHistory?: MiscHistoryEntry[];
     bankTransfers: Record<string, BankTransfer>;
     imprestIssued:Record<string, Record<number,RegisterRow>>
     advanceReceived:Record<string, Record<number,RegisterRow>>
@@ -31,6 +46,7 @@ export const createEmptyRegisterState =() : RegisterState =>({
     detailLists:{},
     cashCounts:{},
     bankTransfers:{},
+    miscHistory:[],
     imprestIssued:{},
     advanceReceived:{},
     cashCountHistory: {},

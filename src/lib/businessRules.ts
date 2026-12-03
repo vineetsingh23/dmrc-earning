@@ -33,9 +33,13 @@ export interface PenaltySection {
 }
 
 export const penaltySections: PenaltySection[] = [
-  { section: 'Section-59', penaltyDetail: 'Drunkenness or nuisance or spitting or sitting on the floor on the train or quarreling', penaltyAmount: 200 },
+  { section: 'Section-59', penaltyDetail: 'Drunkenness', penaltyAmount: 200 },
+  { section: 'Section-59', penaltyDetail: 'Creating nuisance in station premises', penaltyAmount: 200 },
+  { section: 'Section-59', penaltyDetail: 'Spitting or littering in train or station premises', penaltyAmount: 200 },
+  { section: 'Section-59', penaltyDetail: 'Sitting on the floor of the train or quarreling', penaltyAmount: 200 },
   { section: 'Section-60', penaltyDetail: 'Taking offensive materials', penaltyAmount: 200 },
-  { section: 'Section-62', penaltyDetail: 'Demonstration of any kind upon railway. For writing, pasting in compartment or carriage etc.', penaltyAmount: 500 },
+  { section: 'Section-62', penaltyDetail: 'Demonstration of any kind upon railway track.', penaltyAmount: 500 },
+  { section: 'Section-62', penaltyDetail: 'Writing, pasting any demonstration material in compartment or carriage etc.', penaltyAmount: 500 },
   { section: 'Section-63', penaltyDetail: 'Travelling on roof of train', penaltyAmount: 50 },
   { section: 'Section-64', penaltyDetail: 'Unlawful entry and walking on metro track', penaltyAmount: 150 },
   { section: 'Section-64(1)', penaltyDetail: 'Unlawful entry (to enter into the coach reserved for women)', penaltyAmount: 250 },

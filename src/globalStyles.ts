@@ -80,8 +80,9 @@ export const summaryRowClass ="flex justify-between border-b border-dashed borde
 export const primaryButtonClass ="border border-button-border px-2 flex gap-4 items-center text-nowrap py-1 rounded-md bg-button text-button-text hover:bg-button-hover hover:border-button-border scale-100 hover:scale-103 transition duration-150 shadow-md shadow-button-shadow disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:bg-button disabled:hover:border-button-border";
 
 export const secondaryButtonClass ="rounded-lg border border-button-border bg-linear-to-r from-pink-400 via-violet-500 to-blue-400 px-3 py-1.5 font-semibold text-header transition-colors hover:button-border hover:bg-header-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-
+export const xButtonClass ="inline-flex rounded-md text-danger-text transition hover:bg-danger items-center justify-center";
 export const pageHeadingClass = "text-xl font-bold";
+
 
 export const dialogOverlayClass ="fixed inset-0 z-30 grid place-items-center bg-slate-950/50 p-4";
 

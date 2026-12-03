@@ -1,7 +1,7 @@
 import type { DetailListKind } from "../../lib/registerTypes";
 import { penaltySections } from "../../lib/businessRules";
 import { handleSheetKeyDown } from "../../handlers/sheetKeyboardHandlers";
-import { Trash2 } from "lucide-react";
+import { X } from "lucide-react";
 import DatePickerInput from "../datePickerInput";
 import {
   tableCellClass,
@@ -18,6 +18,7 @@ import {
   tableTotalRowClass,
   tableCellLeftClass,
   primaryButtonClass,
+  xButtonClass,
 } from "../../globalStyles";
 
 interface DetailListCardProps {
@@ -59,8 +60,7 @@ function expandablePenaltyColumnWidth(columnIndex: number, rows: string[][]) {
     const lineWidths = (row[columnIndex] ?? "")
       .split(/\r?\n/)
       .map(
-        (line) =>
-          penaltyTextCanvas?.measureText(line).width ?? line.length * 8,
+        (line) => penaltyTextCanvas?.measureText(line).width ?? line.length * 8,
       );
     return Math.max(widest, ...lineWidths);
   }, 0);
@@ -92,9 +92,7 @@ function formatPenaltyDateTime(value: string) {
 
 function penaltyDateTimeInputValue(value: string) {
   const formatted = formatPenaltyDateTime(value);
-  const parts = /^(\d{2})-(\d{2})-(\d{4}) & (\d{2}):(\d{2})$/.exec(
-    formatted,
-  );
+  const parts = /^(\d{2})-(\d{2})-(\d{4}) & (\d{2}):(\d{2})$/.exec(formatted);
   if (!parts) return "";
 
   const [, day, month, year, hours, minutes] = parts;
@@ -102,8 +100,7 @@ function penaltyDateTimeInputValue(value: string) {
 }
 
 function penaltyDateTimeStoredValue(value: string) {
-  const parts =
-    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  const parts = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
   if (!parts) return "";
 
   const [, year, month, day, hours, minutes] = parts;
@@ -197,7 +194,7 @@ export default function DetailListCard({
                 <tr key={rowIndex} className={tableRowClass}>
                   {showActionColumn && (
                     <td
-                      className={`${tableCellClass} align-middle text-center`}
+                      className={`${tableCellLeftClass} align-middle text-center`}
                     >
                       {rowIndex >= detailListRowCount && (
                         <button
@@ -205,9 +202,9 @@ export default function DetailListCard({
                           onClick={() => onDeleteRow(rowIndex)}
                           aria-label={`Delete added row ${rowIndex - detailListRowCount + 1}`}
                           title="Delete added row"
-                          className="inline-flex size-5 rounded-md text-gray-500 transition hover:bg-danger/10 items-center justify-center w-full"
+                          className={xButtonClass}
                         >
-                          <Trash2 className="size-5" aria-hidden="true" />
+                          <X className="size-5" aria-hidden="true" />
                         </button>
                       )}
                     </td>
@@ -398,7 +395,9 @@ export default function DetailListCard({
             <tfoot>
               <tr className={tableTotalRowClass}>
                 {showActionColumn && (
-                  <td className={`${tableTotalCellClass} w-[56px] min-w-[56px]`} />
+                  <td
+                    className={`${tableTotalCellClass} w-[56px] min-w-[56px]`}
+                  />
                 )}
                 <td
                   colSpan={penaltyAmountColumnIndex}

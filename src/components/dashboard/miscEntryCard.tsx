@@ -1,9 +1,9 @@
 import { formatRupees } from "../../lib/earningCalculations";
 import { parseNumber } from "../../lib/earningColumns";
-import { useState,useRef } from 'react';
-import type { MiscHistoryEntry } from '../../lib/registerTypes';
-import MiscHistoryDialog from './miscHistoryDialog';
-import { History } from 'lucide-react';
+import { useState, useRef } from "react";
+import type { MiscHistoryEntry } from "../../lib/registerTypes";
+import MiscHistoryDialog from "./miscHistoryDialog";
+import { History } from "lucide-react";
 import {
   entryCountsOnDate,
   isoDateOfText,
@@ -13,7 +13,6 @@ import {
 } from "../../lib/miscEntries";
 import { handleSheetKeyDown } from "../../handlers/sheetKeyboardHandlers";
 import {
-  
   cardClass,
   cardHeaderClass,
   cardHeadingClass,
@@ -28,8 +27,9 @@ import {
   tableTotalCellClass,
   tableTotalRowClass,
   tableWrapperClass,
+  xButtonClass,
 } from "../../globalStyles";
-import { PlusIcon, Trash2 } from "lucide-react";
+import { PlusIcon, X } from "lucide-react";
 import DatePickerInput from "../datePickerInput";
 
 interface MiscEntryCardProps {
@@ -71,45 +71,41 @@ export default function MiscEntryCard({
   );
   const minimumAdditionalRowCount = 6;
   const showActionColumn = rowCount > minimumAdditionalRowCount;
-const originalRowsRef = useRef<Map<number, string[]>>(new Map());
-const formatEntryDate = (dateText: string) => {
-  const isoDate = isoDateOfText(dateText);
-  if (!isoDate) return dateText;
-  const [year, month, day] = isoDate.split("-");
-  return `${day}-${month}-${year}`;
-};
+  const originalRowsRef = useRef<Map<number, string[]>>(new Map());
+  const formatEntryDate = (dateText: string) => {
+    const isoDate = isoDateOfText(dateText);
+    if (!isoDate) return dateText;
+    const [year, month, day] = isoDate.split("-");
+    return `${day}-${month}-${year}`;
+  };
 
-const handleRowFocus = (rowIndex: number) => {
-  if (!originalRowsRef.current.has(rowIndex)) {
-    originalRowsRef.current.set(
-      rowIndex,
-      [...(rows[rowIndex] ?? [])]
-    );
-  }
-};
+  const handleRowFocus = (rowIndex: number) => {
+    if (!originalRowsRef.current.has(rowIndex)) {
+      originalRowsRef.current.set(rowIndex, [...(rows[rowIndex] ?? [])]);
+    }
+  };
 
-const handleRowBlur = (
-  event: React.FocusEvent<HTMLTableRowElement>,
-  rowIndex: number
-) => {
-  // Moving between cells in the same row should not commit.
-  const nextTarget = event.relatedTarget;
+  const handleRowBlur = (
+    event: React.FocusEvent<HTMLTableRowElement>,
+    rowIndex: number,
+  ) => {
+    // Moving between cells in the same row should not commit.
+    const nextTarget = event.relatedTarget;
 
-  if (
-    nextTarget instanceof Node &&
-    event.currentTarget.contains(nextTarget)
-  ) {
-    return;
-  }
+    if (
+      nextTarget instanceof Node &&
+      event.currentTarget.contains(nextTarget)
+    ) {
+      return;
+    }
 
-  const originalRow = originalRowsRef.current.get(rowIndex);
+    const originalRow = originalRowsRef.current.get(rowIndex);
 
-  if (originalRow) {
-    onRowCommit(rowIndex, originalRow);
-    originalRowsRef.current.delete(rowIndex);
-  }
-};
-
+    if (originalRow) {
+      onRowCommit(rowIndex, originalRow);
+      originalRowsRef.current.delete(rowIndex);
+    }
+  };
 
   // one typed cell; the data-* labels are what the arrow keys use to find the next cell
   const typedCell = (
@@ -172,31 +168,31 @@ const handleRowBlur = (
 
       {/* Card Header */}
       <div className={cardHeaderClass}>
-  <h2 className={cardHeadingClass}>
-    <span className="h-2 w-2 rounded-full bg-danger mr-3"></span>
-    {title}
-  </h2>
+        <h2 className={cardHeadingClass}>
+          <span className="h-2 w-2 rounded-full bg-danger mr-3"></span>
+          {title}
+        </h2>
 
-  <div className="flex flex-wrap gap-2">
-    <button
-      type="button"
-      onClick={() => setShowHistory(true)}
-      className={primaryButtonClass}
-    >
-      <History size={16} />
-      History
-    </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setShowHistory(true)}
+            className={primaryButtonClass}
+          >
+            <History size={16} />
+            History
+          </button>
 
-    <button
-      type="button"
-      onClick={onAddRow}
-      className={primaryButtonClass}
-    >
-      <PlusIcon size={18} />
-      Add row
-    </button>
-  </div>
-</div>
+          <button
+            type="button"
+            onClick={onAddRow}
+            className={primaryButtonClass}
+          >
+            <PlusIcon size={18} />
+            Add row
+          </button>
+        </div>
+      </div>
 
       {/* Table Section */}
       <div className={`${tableWrapperClass} overflow-hidden`}>
@@ -237,21 +233,23 @@ const handleRowBlur = (
                   className={`${tableRowClass}${isCounted ? "" : "bg-inp opacity-50"}`}
                 >
                   {showActionColumn && (
-                    <td className={`${tableCellClass} text-center`}>
+                    <td className={`${tableCellLeftClass} text-center`}>
                       {rowIndex >= minimumAdditionalRowCount && (
                         <button
                           type="button"
                           onClick={() => onDeleteRow(rowIndex)}
                           aria-label={`Delete added row ${rowIndex - minimumAdditionalRowCount + 1}`}
                           title="Delete added row"
-                          className="inline-flex items-center justify-center rounded-md text-gray-500 transition w-full hover:bg-danger/10"
+                          className={xButtonClass}
                         >
-                          <Trash2 className="size-5" aria-hidden="true" />
+                          <X className="size-5" aria-hidden="true" />
                         </button>
                       )}
                     </td>
                   )}
-                  <td className={`${tableCellClass} !px-0.5 min-w-0 py-0 text-left`}>
+                  <td
+                    className={`${tableCellClass} !px-0.5 min-w-0 py-0 text-left`}
+                  >
                     {[
                       miscColumnIndex.date,
                       miscColumnIndex.name,
@@ -276,11 +274,7 @@ const handleRowBlur = (
                         wrapperClassName="flex h-9 min-w-0 items-center justify-between gap-2"
                         displayValueClassName="min-w-0 flex-1 whitespace-nowrap font-medium text-card-text"
                         onChange={(value) =>
-                          onCellChange(
-                            rowIndex,
-                            miscColumnIndex.date,
-                            value,
-                          )
+                          onCellChange(rowIndex, miscColumnIndex.date, value)
                         }
                         ariaLabel={`Date for row ${rowIndex + 1}`}
                         className=""
@@ -303,9 +297,7 @@ const handleRowBlur = (
           </tbody>
           <tfoot>
             <tr className={tableTotalRowClass}>
-              {showActionColumn && (
-                <td className={tableTotalCellClass} />
-              )}
+              {showActionColumn && <td className={tableTotalCellClass} />}
               <td
                 className={`${tableCellLeftClass} min-w-0 whitespace-normal wrap-break-words font-bold!`}
                 colSpan={2}
@@ -338,13 +330,13 @@ const handleRowBlur = (
         </span>
       </div>
       {showHistory && (
-  <MiscHistoryDialog
-    title={title}
-    kind={kind}
-    history={history}
-    onClose={() => setShowHistory(false)}
-  />
-)}
+        <MiscHistoryDialog
+          title={title}
+          kind={kind}
+          history={history}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
     </div>
   );
 }

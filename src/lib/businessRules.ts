@@ -47,7 +47,7 @@ export const penaltySections: PenaltySection[] = [
   { section: 'Section-75', penaltyDetail: 'Unauthorized Sale of ticket ', penaltyAmount: 200 },
   { section: 'Section-BR 9.4', penaltyDetail: 'Tailgating, Jumping over the AFC gate in case of under fare Adjustment in QR ticket', penaltyAmount: 50 },
   { section: 'Section-BR 17.3', penaltyDetail: 'Return journey', penaltyAmount: 50 },
-  { section: 'Section-BR 17.1', penaltyDetail: 'Pseudo Entry or Eyit at AFC gates', penaltyAmount: 80 },
+  { section: 'Section-BR 17.1', penaltyDetail: 'Pseudo Entry or Exit at AFC gates', penaltyAmount: 80 },
  
 
 ]

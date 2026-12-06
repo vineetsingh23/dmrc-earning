@@ -1,11 +1,14 @@
 import { createEmptyRegisterState, type BankTransfer, type RegisterRow, type RegisterState } from './registerTypes';
+import { requestToPromise, settingsStore, transactionToPromise } from './idb';
 
 const databaseName = 'dmrc-earning';
-const settingsStoreName = 'register';      // per station: row counts, cash counts, detail lists (and data saved by the first versions)
+const registerStoreName = 'register';      // per station: row counts, cash counts, detail lists (and data saved by the first versions)
 const shiftStoreName = 'shiftRows';        // one record per shift entry row:   [station, date, rowIndex]
 const tvmStoreName = 'tvmRows';            // one record per TVM entry row:     [station, date, rowIndex]
 const bankStoreName = 'bankTransfers';     // one record per cash-to-bank day:  [station, date]  (amount, slip number, notes)
-const requiredStoreNames = [settingsStoreName, shiftStoreName, tvmStoreName, bankStoreName];
+const syncQueueStoreName = 'syncQueue';    // changes waiting to be sent to the server:   [station, recordId]
+const requiredStoreNames = [registerStoreName, shiftStoreName, tvmStoreName, bankStoreName, syncQueueStoreName];
+const settingsRecordId = 'settings';       // the one record per station that holds everything except the rows above
 
 // data saved before stations existed was kept under the key 'current'
 const legacyStateKey = 'current';
@@ -50,12 +53,6 @@ function openDatabase(): Promise<IDBDatabase> {
   return openingPromise;
 }
 
-const requestToPromise = <Result>(request: IDBRequest<Result>) =>
-  new Promise<Result>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('A database request failed.'));
-  });
-
 // ---- what is stored for each station, to save only what changed ----
 interface StoredRecord { storeName: string; key: IDBValidKey; serializedValue: string }
 const savedRecordsOfStation = new Map<string, Map<string, StoredRecord>>();
@@ -73,17 +70,36 @@ function recordsOfState(stationName: string, state: RegisterState): { recordId: 
   return records;
 }
 
+
+// ---- changes waiting for the server ----
+// Every save also puts the changed records into this queue, in the same transaction, so a change can never be saved without
+// being queued. The sync service sends the queue when the server can be reached and removes what the server has accepted.
+export interface SyncQueueItem {
+  stationName: string;
+  recordId: string;
+  store: string;               // shiftRows | tvmRows | bankTransfers | settings
+  value: unknown;              // null for a deleted record
+  deleted: boolean;
+  updatedAt: number;           // time of the change in ms; the server keeps the newest one
+}
+const queueKey = (stationName: string, recordId: string): IDBValidKey => [stationName, recordId];
+const stationRangeOf = (stationName: string) => IDBKeyRange.bound([stationName], [stationName, []]);   // every key that starts with the station name
+
+// the settings record of a station: the state without the rows that have a store of their own
+const settingsOfState = (state: RegisterState): RegisterState => ({ ...state, shiftEntries: {}, tvmEntries: {}, bankTransfers: {} });
+const savedSettingsOfStation = new Map<string, string>();   // what the settings record held at the last read or save
+
 // the data of one station (undefined when nothing was saved for it yet)
 export async function readRegisterState(stationName: string): Promise<RegisterState | undefined> {
   const database = await openDatabase();
   const transaction = database.transaction(requiredStoreNames, 'readonly');
-  const stationRange = IDBKeyRange.bound([stationName], [stationName, []]);   // every key that starts with the station name
+  const stationRange = stationRangeOf(stationName);
   const shiftStore = transaction.objectStore(shiftStoreName), tvmStore = transaction.objectStore(tvmStoreName), bankStore = transaction.objectStore(bankStoreName);
-  const settingsStore = transaction.objectStore(settingsStoreName);
+  const registerStore = transaction.objectStore(registerStoreName);
 
   const [stationSettings, legacySettings, shiftKeys, shiftValues, tvmKeys, tvmValues, bankKeys, bankValues] = await Promise.all([
-    requestToPromise(settingsStore.get(settingsKeyOfStation(stationName))) as Promise<RegisterState | undefined>,
-    stationName === legacyStationName ? (requestToPromise(settingsStore.get(legacyStateKey)) as Promise<RegisterState | undefined>) : Promise.resolve(undefined),
+    requestToPromise(registerStore.get(settingsKeyOfStation(stationName))) as Promise<RegisterState | undefined>,
+    stationName === legacyStationName ? (requestToPromise(registerStore.get(legacyStateKey)) as Promise<RegisterState | undefined>) : Promise.resolve(undefined),
     requestToPromise(shiftStore.getAllKeys(stationRange)), requestToPromise(shiftStore.getAll(stationRange)),
     requestToPromise(tvmStore.getAllKeys(stationRange)), requestToPromise(tvmStore.getAll(stationRange)),
     requestToPromise(bankStore.getAllKeys(stationRange)), requestToPromise(bankStore.getAll(stationRange)),
@@ -117,6 +133,7 @@ export async function readRegisterState(stationName: string): Promise<RegisterSt
     knownRecords.set(`${bankStoreName}|${date}`, { storeName: bankStoreName, key, serializedValue: JSON.stringify(bankValues[position]) });
   });
   savedRecordsOfStation.set(stationName, knownRecords);
+  savedSettingsOfStation.set(stationName, JSON.stringify(settingsOfState(state)));
   return state;
 }
 
@@ -125,23 +142,82 @@ export async function writeRegisterState(stationName: string, state: RegisterSta
   const database = await openDatabase();
   const knownRecords = savedRecordsOfStation.get(stationName) ?? new Map<string, StoredRecord>();
   const nextRecords = new Map<string, StoredRecord>();
+  const changedAt = Date.now();
 
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(requiredStoreNames, 'readwrite');
-    recordsOfState(stationName, state).forEach(({ recordId, storeName, key, value }) => {
-      const serializedValue = JSON.stringify(value);
-      nextRecords.set(recordId, { storeName, key, serializedValue });
-      if (knownRecords.get(recordId)?.serializedValue !== serializedValue) transaction.objectStore(storeName).put(value, key);
-    });
-    knownRecords.forEach((record, recordId) => {            // records that no longer exist
-      if (!nextRecords.has(recordId)) transaction.objectStore(record.storeName).delete(record.key);
-    });
-    // the settings record holds everything except the records above
-    transaction.objectStore(settingsStoreName).put(
-      { ...state, shiftEntries: {}, tvmEntries: {}, bankTransfers: {} }, settingsKeyOfStation(stationName));
+  const transaction = database.transaction(requiredStoreNames, 'readwrite');
+  const finished = transactionToPromise(transaction);
+  const queueStore = transaction.objectStore(syncQueueStoreName);
+  const queueChange = (recordId: string, storeName: string, value: unknown, deleted: boolean) =>
+    queueStore.put({ stationName, recordId, store: storeName, value: deleted ? null : value, deleted, updatedAt: changedAt } satisfies SyncQueueItem, queueKey(stationName, recordId));
 
-    transaction.oncomplete = () => { savedRecordsOfStation.set(stationName, nextRecords); resolve(); };
-    transaction.onerror = () => reject(transaction.error ?? new Error('Could not save to the local database.'));
-    transaction.onabort = () => reject(transaction.error ?? new Error('Saving to the local database was cancelled.'));
+  recordsOfState(stationName, state).forEach(({ recordId, storeName, key, value }) => {
+    const serializedValue = JSON.stringify(value);
+    nextRecords.set(recordId, { storeName, key, serializedValue });
+    if (knownRecords.get(recordId)?.serializedValue === serializedValue) return;
+    transaction.objectStore(storeName).put(value, key);
+    queueChange(recordId, storeName, value, false);
   });
+  knownRecords.forEach((record, recordId) => {            // records that no longer exist
+    if (nextRecords.has(recordId)) return;
+    transaction.objectStore(record.storeName).delete(record.key);
+    queueChange(recordId, record.storeName, null, true);
+  });
+  // the settings record holds everything except the records above
+  const settings = settingsOfState(state);
+  const serializedSettings = JSON.stringify(settings);
+  transaction.objectStore(registerStoreName).put(settings, settingsKeyOfStation(stationName));
+  if (savedSettingsOfStation.get(stationName) !== serializedSettings) queueChange(settingsRecordId, settingsRecordId, settings, false);
+
+  await finished;
+  savedRecordsOfStation.set(stationName, nextRecords);
+  savedSettingsOfStation.set(stationName, serializedSettings);
+}
+
+// ---- reading and clearing the queue (used by syncService) ----
+
+// the oldest changes of a station that were not sent yet
+export async function readSyncBatch(stationName: string, limit: number): Promise<SyncQueueItem[]> {
+  const database = await openDatabase();
+  const store = database.transaction(syncQueueStoreName, 'readonly').objectStore(syncQueueStoreName);
+  const items = await requestToPromise(store.getAll(stationRangeOf(stationName), limit)) as SyncQueueItem[];
+  return items.sort((first, second) => first.updatedAt - second.updatedAt);
+}
+
+export async function countPendingChanges(stationName: string): Promise<number> {
+  const database = await openDatabase();
+  return requestToPromise(database.transaction(syncQueueStoreName, 'readonly').objectStore(syncQueueStoreName).count(stationRangeOf(stationName)));
+}
+
+// removes sent changes from the queue; a record that was changed again while it was being sent stays queued
+export async function markSynced(sentItems: SyncQueueItem[]): Promise<void> {
+  const database = await openDatabase();
+  const transaction = database.transaction(syncQueueStoreName, 'readwrite');
+  const finished = transactionToPromise(transaction);
+  const queueStore = transaction.objectStore(syncQueueStoreName);
+  sentItems.forEach(sent => {
+    const key = queueKey(sent.stationName, sent.recordId);
+    const request = queueStore.get(key);
+    request.onsuccess = () => { if ((request.result as SyncQueueItem | undefined)?.updatedAt === sent.updatedAt) queueStore.delete(key); };
+  });
+  await finished;
+}
+
+// The first time a station syncs, everything that was saved before the server existed is queued once.
+export async function queueExistingRecordsOnce(stationName: string): Promise<void> {
+  const flagKey = `syncSeeded:${stationName}`;
+  if (await settingsStore.get<boolean>(flagKey)) return;
+  const state = await readRegisterState(stationName);
+  if (state) {
+    const database = await openDatabase();
+    const transaction = database.transaction(syncQueueStoreName, 'readwrite');
+    const finished = transactionToPromise(transaction);
+    const queueStore = transaction.objectStore(syncQueueStoreName);
+    const changedAt = Date.now();
+    const put = (recordId: string, store: string, value: unknown) =>
+      queueStore.put({ stationName, recordId, store, value, deleted: false, updatedAt: changedAt } satisfies SyncQueueItem, queueKey(stationName, recordId));
+    recordsOfState(stationName, state).forEach(({ recordId, storeName, value }) => put(recordId, storeName, value));
+    put(settingsRecordId, settingsRecordId, settingsOfState(state));
+    await finished;
+  }
+  await settingsStore.set(flagKey, true);
 }

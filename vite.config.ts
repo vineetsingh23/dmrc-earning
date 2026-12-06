@@ -30,7 +30,6 @@ export default defineConfig(({ mode }) => ({
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
-           
           },
           {
             src: '/pwa-icon-512.png',

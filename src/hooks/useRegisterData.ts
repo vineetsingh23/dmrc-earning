@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createEmptyRegisterState, type RegisterState } from '../lib/registerTypes';
 import { readRegisterState, writeRegisterState } from '../lib/registerDatabase';
+import { useLatest } from './useLatest';
 
 export type SaveStatus = 'loading' | 'saving' | 'saved' | 'error';
 
@@ -13,23 +14,21 @@ export function useRegisterData(stationName: string) {
   const [hasLoadedState, setHasLoadedState] = useState(false);
   const isLoaded = loadedStationName === stationName && hasLoadedState;
   const storageStatus = loadedStationName === stationName ? saveStatus : 'loading';
-  const latestStateReference = useRef(registerState);
-  useLayoutEffect(() => {
-    latestStateReference.current = registerState;
-  }, [registerState]);
+  const latestStateReference = useLatest(registerState);
 
+  // save what is on the screen when the page is hidden or closed
   useEffect(() => {
-  if (!isLoaded) return;
-  const saveBeforeLeaving = () => {
-    if (document.visibilityState === 'hidden') void writeRegisterState(stationName, latestStateReference.current);
-  };
-  document.addEventListener('visibilitychange', saveBeforeLeaving);
-  window.addEventListener('pagehide', saveBeforeLeaving);
-  return () => {
-    document.removeEventListener('visibilitychange', saveBeforeLeaving);
-    window.removeEventListener('pagehide', saveBeforeLeaving);
-  };
-}, [isLoaded, stationName]);
+    if (!isLoaded) return;
+    const saveBeforeLeaving = () => {
+      if (document.visibilityState === 'hidden') void writeRegisterState(stationName, latestStateReference.current);
+    };
+    document.addEventListener('visibilitychange', saveBeforeLeaving);
+    window.addEventListener('pagehide', saveBeforeLeaving);
+    return () => {
+      document.removeEventListener('visibilitychange', saveBeforeLeaving);
+      window.removeEventListener('pagehide', saveBeforeLeaving);
+    };
+  }, [isLoaded, stationName, latestStateReference]);
 
   // 1. load this station's data when the station opens
   useEffect(() => {

@@ -49,10 +49,10 @@
   --input-focus: #f1f0be;
 
   /* Buttons */
-  --button: #cc0cc2;
+  --button: #088f8f;
   --button-text: #ffffff;
   --button-hover: #0d4749;
-  --button-border: #eb1313;
+  --button-border: #9ef7dc;
   --button-shadow: var(--card-shadow);
   --isActive: #4f0583;
 
@@ -61,7 +61,7 @@
   --success-border: #b6fac5;
   --success-text: #166534;
   --danger: #f1c8c8;
-  --danger-border: #6d020b;
+  --danger-border: #ae0412;
   --danger-text: #ae0412;
 
   /* Station login page */
@@ -124,10 +124,10 @@
   --input-focus: #52423f;
 
   /* Buttons */
-  --button: #c40222;
+  --button: #15825f;
   --button-text: #d8f0e8;
   --button-hover: #123d2f;
-  --button-border: #ad0f6b;
+  --button-border: #5ddeaf;
   --isActive: #8a43cc;
 
   /* Feedback */
@@ -288,9 +288,9 @@ body {
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  transition: background 240ms ease, color 240ms ease;
-  
-
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
 .app-shell {

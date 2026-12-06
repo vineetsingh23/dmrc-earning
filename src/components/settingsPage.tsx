@@ -10,11 +10,13 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SaveStatus } from "../hooks/useRegisterData";
+import type { StationSyncStatus, SyncState } from "../hooks/useStationSync";
 import { cardContainer, cardHeadingClass, cardTransition } from "../globalStyles";
 
 interface SettingsPageProps {
   storageStatus: SaveStatus;
   storageError?: string;
+  stationSync?: StationSyncStatus;
   onLogout: () => void;
   backupFolderCard?: ReactNode;
   backupToolbarCard?: ReactNode;
@@ -30,9 +32,20 @@ const statusDetails: Record<
   error: { label: "Database error", Icon: CircleAlert },
 };
 
+const syncLabels: Record<SyncState, string> = {
+  disabled: "",
+  synced: "All changes are on the server",
+  pending: "Changes are waiting to be sent",
+  syncing: "Sending changes to the server",
+  offline: "Server not reachable; changes are kept on this PC and sent automatically",
+  "access-lost": "The server no longer accepts this PC",
+  error: "Sync problem; trying again automatically",
+};
+
 export default function SettingsPage({
   storageStatus,
   storageError,
+  stationSync,
   onLogout,
   backupFolderCard,
   backupToolbarCard,
@@ -154,6 +167,25 @@ export default function SettingsPage({
               <p className="mt-2 break-words text-sm text-danger-text">
                 {storageError}
               </p>
+            )}
+            {stationSync && stationSync.syncState !== "disabled" && (
+              <div className="mt-3 text-sm text-card-text" role="status">
+                <p className="font-semibold">
+                  {syncLabels[stationSync.syncState]}
+                  {stationSync.pendingCount > 0 && ` (${stationSync.pendingCount} waiting)`}
+                </p>
+                {stationSync.lastSyncedAt && (
+                  <p className="mt-0.5">Last sent {new Date(stationSync.lastSyncedAt).toLocaleTimeString()}</p>
+                )}
+                <button
+                  type="button"
+                  onClick={stationSync.syncNow}
+                  disabled={stationSync.syncState === "syncing"}
+                  className="mt-2 rounded-lg border border-card-border px-3 py-1.5 font-medium transition hover:-translate-y-0.5 disabled:opacity-50"
+                >
+                  Send now
+                </button>
+              </div>
             )}
           </div>
         </div>

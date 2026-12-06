@@ -12,7 +12,6 @@ import { addMiscRow, deleteMiscRow, updateMiscEntryCell,commitMiscEntryRow } fro
 import { miscRowCountOf, miscRowsOf, type MiscKind } from "../lib/miscEntries";
 import MiscEntryCard from "./dashboard/miscEntryCard";
 import { updateDetailListCell } from "../handlers/detailListHandlers";
-// import type { MiscKind } from '../lib/miscEntries';
 import EarningSheetTable from "./stationEarning/earningSheetTable";
 import CashInHandCard from "./dashboard/cashInHandCard";
 import CashInPossessionCard from "./dashboard/cashInPossessionCard";
@@ -44,6 +43,7 @@ import type { StationRecord } from "../lib/registerTypes";
 import { filterByFacilities } from "../lib/earningColumns";
 import EarningHistogramCard from "./stationOverview/earningHistogram";
 import { useWeeklyBackup } from "../hooks/useWeeklyBackup";
+import { useStationSync } from "../hooks/useStationSync";
 import BackupFolderCard from "./dashboard/backupFolderCard";
 import BackupToolbar from "./dashboard/backupToolbar";
 import SettingsPage from "./settingsPage";
@@ -52,8 +52,6 @@ import {
   stepCashCountForward,
 } from "../lib/cashCountHistory";
 import UserGuide from "./dashboard/userGuide";
-// import { reconcileOperatorAdvance } from "../handlers/advanceReconciliationHandler";
-// const weeklyBackup = useWeeklyBackup(station.name, registerState , isLoading);
 import {
   getAdvanceMatchView,
   toggleAdvanceMatch,
@@ -64,11 +62,13 @@ import {
 interface RegisterWorkspaceProps {
   station: StationRecord;
   onLogout: () => void;
+  onAccessLost?: () => void;     // the server no longer accepts this PC
 }
 
 export default function RegisterWorkspace({
   station,
   onLogout,
+  onAccessLost = onLogout,
 }: RegisterWorkspaceProps) {
   const visibleShiftColumns = useMemo(
     () =>
@@ -87,9 +87,6 @@ export default function RegisterWorkspace({
     [station],
   );
 
-  // <EarningSheetTable columns={visibleShiftColumns} ... />
-  // ...all of your old App code goes here...
-
   const {
     registerState,
     updateRegisterState,
@@ -98,6 +95,7 @@ export default function RegisterWorkspace({
     isLoaded,
   } = useRegisterData(station.name);
   const weeklyBackup = useWeeklyBackup(station.name, registerState, isLoaded);
+  const stationSync = useStationSync(station.name, isLoaded, storageStatus, onAccessLost);
 
   const [selectedDate, setSelectedDate] = useState(
     new Date().toISOString().slice(0, 10),
@@ -630,6 +628,7 @@ export default function RegisterWorkspace({
                 <SettingsPage
                   storageStatus={storageStatus}
                   storageError={storageError}
+                  stationSync={stationSync}
                   onLogout={onLogout}
                   backupFolderCard={
                     <BackupFolderCard

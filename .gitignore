@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 dist/
+# local settings and test output
+.env.local
+server/.env

@@ -9,14 +9,14 @@ import {
   UserRound,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import type { SaveStatus, SyncStatus } from "../hooks/useRegisterData";
+import type { SaveStatus } from "../hooks/useRegisterData";
+import type { StationSyncStatus, SyncState } from "../hooks/useStationSync";
 import { cardContainer, cardHeadingClass, cardTransition } from "../globalStyles";
 
 interface SettingsPageProps {
   storageStatus: SaveStatus;
   storageError?: string;
-  syncStatus?: SyncStatus;
-  syncError?: string;
+  stationSync?: StationSyncStatus;
   onLogout: () => void;
   backupFolderCard?: ReactNode;
   backupToolbarCard?: ReactNode;
@@ -28,15 +28,24 @@ const statusDetails: Record<
 > = {
   loading: { label: "Loading database", Icon: LoaderCircle },
   saving: { label: "Saving changes", Icon: LoaderCircle },
-  saved: { label: "Saved locally", Icon: CheckCircle2 },
+  saved: { label: "Connected and saved", Icon: CheckCircle2 },
   error: { label: "Database error", Icon: CircleAlert },
+};
+
+const syncLabels: Record<SyncState, string> = {
+  disabled: "",
+  synced: "All changes are on the server",
+  pending: "Changes are waiting to be sent",
+  syncing: "Sending changes to the server",
+  offline: "Server not reachable; changes are kept on this PC and sent automatically",
+  "access-lost": "The server no longer accepts this PC",
+  error: "Sync problem; trying again automatically",
 };
 
 export default function SettingsPage({
   storageStatus,
   storageError,
-  syncStatus = "offline",
-  syncError,
+  stationSync,
   onLogout,
   backupFolderCard,
   backupToolbarCard,
@@ -48,44 +57,13 @@ export default function SettingsPage({
       : storageStatus === "saved"
         ? "text-success-text"
         : "text-card-text";
-  const syncDetails: Record<
-    SyncStatus,
-    { label: string; Icon: typeof Database; className: string }
-  > = {
-    offline: {
-      label: "Offline; changes are saved locally",
-      Icon: Database,
-      className: "text-card-text",
-    },
-    syncing: {
-      label: "Synchronizing with PostgreSQL",
-      Icon: LoaderCircle,
-      className: "text-primary",
-    },
-    synced: {
-      label: "Up to date with the server",
-      Icon: CheckCircle2,
-      className: "text-success-text",
-    },
-    conflict: {
-      label: "Sync paused: another PC has newer data",
-      Icon: CircleAlert,
-      className: "text-danger-text",
-    },
-    error: {
-      label: "Could not synchronize",
-      Icon: CircleAlert,
-      className: "text-danger-text",
-    },
-  };
-  const syncDetail = syncDetails[syncStatus];
   const info: { name: string; emp: string } = {
     name: "Vineet Kumar Singh",
     emp: "Senior Head CRA",
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+    <section className="mx-auto w-full max-w-5xl gap-4 flex flex-col gap-4">
       <section
         className={cardTransition}
         aria-labelledby="developer-profile-heading"
@@ -169,8 +147,8 @@ export default function SettingsPage({
               Database status
             </h2>
             <p className="mt-1 text-sm text-card-text">
-              Changes are saved to this browser's IndexedDB first, then
-              synchronized to the station server when it is reachable.
+              Your register data is stored locally in this browser using
+              IndexedDB.
             </p>
             <p className="mt-1 text-sm text-card-text">
               Manage local storage and your station session.
@@ -185,25 +163,29 @@ export default function SettingsPage({
               />
               {label}
             </p>
-            <p
-              className={`mt-2 flex items-center gap-2 text-sm font-semibold ${syncDetail.className}`}
-              role={syncStatus === "conflict" || syncStatus === "error" ? "alert" : "status"}
-            >
-              <syncDetail.Icon
-                className={`size-4 ${syncStatus === "syncing" ? "animate-spin" : ""}`}
-                aria-hidden="true"
-              />
-              {syncDetail.label}
-            </p>
             {storageError && (
               <p className="mt-2 break-words text-sm text-danger-text">
                 {storageError}
               </p>
             )}
-            {syncError && (
-              <p className="mt-2 break-words text-sm text-danger-text">
-                {syncError}
-              </p>
+            {stationSync && stationSync.syncState !== "disabled" && (
+              <div className="mt-3 text-sm text-card-text" role="status">
+                <p className="font-semibold">
+                  {syncLabels[stationSync.syncState]}
+                  {stationSync.pendingCount > 0 && ` (${stationSync.pendingCount} waiting)`}
+                </p>
+                {stationSync.lastSyncedAt && (
+                  <p className="mt-0.5">Last sent {new Date(stationSync.lastSyncedAt).toLocaleTimeString()}</p>
+                )}
+                <button
+                  type="button"
+                  onClick={stationSync.syncNow}
+                  disabled={stationSync.syncState === "syncing"}
+                  className="mt-2 rounded-lg border border-card-border px-3 py-1.5 font-medium transition hover:-translate-y-0.5 disabled:opacity-50"
+                >
+                  Send now
+                </button>
+              </div>
             )}
           </div>
         </div>

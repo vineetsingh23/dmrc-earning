@@ -1,21 +1,19 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { RegisterState } from '../lib/registerTypes';
 import {
   chooseBackupFolder, hasFolderPermission, isBackupDue, isFolderBackupSupported, readBackupFolder, readLastBackupTime, writeBackupFile,
 } from '../lib/backupFolder';
+import { useLatest } from './useLatest';
 
 export type BackupStatus = 'unsupported' | 'noFolder' | 'upToDate' | 'needsPermission' | 'working' | 'error';
 
-// writes the weekly backup file by itself when the app opens and a week has passed
+// writes the backup file by itself when the app opens and the backup interval has passed
 export function useWeeklyBackup(stationName: string, registerState: RegisterState, isLoaded: boolean) {
   const [backupStatus, setBackupStatus] = useState<BackupStatus>(isFolderBackupSupported ? 'noFolder' : 'unsupported');
   const [folderName, setFolderName] = useState('');
   const [lastBackupTime, setLastBackupTime] = useState('');
   const [backupMessage, setBackupMessage] = useState('');
-  const latestStateReference = useRef(registerState);
-  useLayoutEffect(() => {
-    latestStateReference.current = registerState;
-  }, [registerState]);
+  const latestStateReference = useLatest(registerState);
 
   // askUser: this call comes from a click, so the browser may ask for permission; onlyIfDue: skip when a backup is recent
   const runBackup = useCallback(async (askUser: boolean, onlyIfDue: boolean) => {
@@ -37,9 +35,9 @@ export function useWeeklyBackup(stationName: string, registerState: RegisterStat
       setBackupMessage(error instanceof Error ? `${error.name}: ${error.message}` : String(error));
       setBackupStatus('error');
     }
-  }, [stationName]);
+  }, [stationName, latestStateReference]);
 
-  // once the register has loaded: back up silently if a week has passed
+  // once the register has loaded: back up silently if the interval has passed
   useEffect(() => {
     if (!isFolderBackupSupported || !isLoaded) return;
     const timeoutId = window.setTimeout(() => void runBackup(false, true), 0);

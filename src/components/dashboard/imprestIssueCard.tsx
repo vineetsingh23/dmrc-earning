@@ -2,7 +2,7 @@ import { tomOperators } from "../../lib/businessRules";
 import { parseNumber } from "../../lib/earningColumns";
 import { formatRupees } from "../../lib/earningCalculations";
 import { handleSheetKeyDown } from "../../handlers/sheetKeyboardHandlers";
-import { Trash2 } from "lucide-react";
+import { X } from "lucide-react";
 import {
   cardClass,
   cardHeaderClass,
@@ -18,6 +18,7 @@ import {
   tableTotalCellClass,
   tableTotalRowClass,
   tableWrapperClass,
+  xButtonClass,
 } from "../../globalStyles";
 
 interface ImprestIssueCardProps {
@@ -98,9 +99,9 @@ export default function ImprestIssueCard({
                           onClick={() => onDeleteRow(rowIndex)}
                           aria-label={`Delete added row ${rowIndex - tomOperators.length + 1}`}
                           title="Delete added row"
-                          className="inline-flex shrink-0 items-center justify-center rounded-md text-danger-text transition hover:bg-danger/10"
+                          className={xButtonClass}
                         >
-                          <Trash2 className="size-5" aria-hidden="true" />
+                          <X className="size-5" aria-hidden="true" />
                         </button>
                         <input
                           data-grid="imprestIssue"

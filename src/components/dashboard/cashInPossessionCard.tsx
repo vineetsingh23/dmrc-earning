@@ -1,5 +1,6 @@
 import { Check, CircleCheck, CircleCheckIcon, CircleLetterX } from "lucide-react";
 import { Redo2, Undo2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import {
   cardClass,
   cardHeaderClass,
@@ -24,6 +25,7 @@ import {
   noteRows,
 } from "../../lib/earningCalculations";
 import type { CashCountHistory } from "../../lib/registerTypes";
+import { settledCellText } from "../../lib/calculatorInput";
 
 interface CashInPossessionCardProps {
   cashCountsInHand: Record<string, number>;
@@ -86,6 +88,19 @@ export default function CashInPossessionCard({
   imprestAndAdvanceIssuedTotal,
   onCountChange,
 }: CashInPossessionCardProps) {
+  const [countDrafts, setCountDrafts] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setCountDrafts(
+      Object.fromEntries(
+        countRows.map((countRow) => [
+          countRow.countKey,
+          String(cashCountsInHand[countRow.countKey] ?? ""),
+        ]),
+      ),
+    );
+  }, [cashCountsInHand]);
+
   const cardTotalAmount =
     denominationTotalAmount +
     imprestAndAdvanceIssuedTotal +
@@ -201,13 +216,35 @@ export default function CashInPossessionCard({
                   data-grid="cashCounts"
                   data-row={rowIndex}
                   data-column={0}
-                  value={cashCountsInHand[countRow.countKey] || ""}
+                  value={
+                    countDrafts[countRow.countKey] ??
+                    String(cashCountsInHand[countRow.countKey] ?? "")
+                  }
                   placeholder="0"
                   inputMode={countRow.isRupeeAmount ? "decimal" : "numeric"}
                   onFocus={(event) => event.target.select()}
-                  onChange={(event) =>
-                    onCountChange(countRow.countKey, event.target.value)
-                  }
+                  onChange={(event) => {
+                    const typedValue = event.target.value;
+                    setCountDrafts((drafts) => ({
+                      ...drafts,
+                      [countRow.countKey]: typedValue,
+                    }));
+
+                    if (!/[+\-*/]/.test(typedValue.trim().replace(/^-/, ""))) {
+                      onCountChange(countRow.countKey, typedValue);
+                    }
+                  }}
+                  onBlur={(event) => {
+                    const settledText = settledCellText(event.currentTarget.value);
+                    setCountDrafts((drafts) => ({
+                      ...drafts,
+                      [countRow.countKey]: settledText,
+                    }));
+
+                    if (settledText !== event.currentTarget.value) {
+                      onCountChange(countRow.countKey, settledText);
+                    }
+                  }}
                   className={`${tableInputClass} text-right`}
                 />
               </td>

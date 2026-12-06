@@ -2,7 +2,6 @@ import EarningSheetTable from './earningSheetTable';
 import type { RegisterState } from '../../lib/registerTypes';
 import { tvmEarningColumns } from '../../lib/earningColumns';
 import { deleteEntryRow, updateEntryCell } from '../../handlers/entryCellHandler';
-import { primaryButtonClass } from '../../globalStyles';
 
 interface TvmEarningPageProps {
   registerState: RegisterState;
@@ -14,16 +13,6 @@ export default function TvmEarningPage({ registerState,updateRegisterState, date
   const tvmRows = registerState.tvmEntries?.[date] ?? {};
   return (
     <>
-       <div className="flex justify-between mb-4">
-       <header className="page-intro">
-                 <h1 className="page-info">TVM Earning</h1>
-                </header>
-           
-      <button className={`${primaryButtonClass}`}
-        onClick={() => updateRegisterState(draftState => { draftState.tvmRowCount++; })}>
-        + Add row
-      </button>
-       </div>
       <EarningSheetTable
         columns={tvmEarningColumns}
         gridName='tvm'
@@ -45,7 +34,6 @@ export default function TvmEarningPage({ registerState,updateRegisterState, date
             updateEntryCell(draftState.tvmEntries, date, rowIndex, fieldKey, newValue);
           })}
       />
-      
     </>
   );
 }

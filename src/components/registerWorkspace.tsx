@@ -8,11 +8,10 @@ import {
 } from "../lib/businessRules";
 import { effectiveDetailListRows } from "../lib/carriedLists";
 import { addCarriedDetailListRow, deleteCarriedDetailListRow, updateCarriedDetailListCell } from "../handlers/carriedListsHandlers";
-import { addMiscRow, deleteMiscRow, updateMiscEntryCell } from "../handlers/miscEntryHandlers";
+import { addMiscRow, deleteMiscRow, updateMiscEntryCell,commitMiscEntryRow } from "../handlers/miscEntryHandlers";
 import { miscRowCountOf, miscRowsOf, type MiscKind } from "../lib/miscEntries";
 import MiscEntryCard from "./dashboard/miscEntryCard";
 import { updateDetailListCell } from "../handlers/detailListHandlers";
-// import type { MiscKind } from '../lib/miscEntries';
 import EarningSheetTable from "./stationEarning/earningSheetTable";
 import CashInHandCard from "./dashboard/cashInHandCard";
 import CashInPossessionCard from "./dashboard/cashInPossessionCard";
@@ -44,6 +43,7 @@ import type { StationRecord } from "../lib/registerTypes";
 import { filterByFacilities } from "../lib/earningColumns";
 import EarningHistogramCard from "./stationOverview/earningHistogram";
 import { useWeeklyBackup } from "../hooks/useWeeklyBackup";
+import { useStationSync } from "../hooks/useStationSync";
 import BackupFolderCard from "./dashboard/backupFolderCard";
 import BackupToolbar from "./dashboard/backupToolbar";
 import SettingsPage from "./settingsPage";
@@ -52,24 +52,23 @@ import {
   stepCashCountForward,
 } from "../lib/cashCountHistory";
 import UserGuide from "./dashboard/userGuide";
-// import { reconcileOperatorAdvance } from "../handlers/advanceReconciliationHandler";
-// const weeklyBackup = useWeeklyBackup(station.name, registerState , isLoading);
 import {
   getAdvanceMatchView,
   toggleAdvanceMatch,
   releaseAdvanceMatchBeforeShiftEdit,
+  releaseAdvanceMatchBeforeAdvanceEdit,
 } from "../handlers/advanceReconciliationHandler";
 
 interface RegisterWorkspaceProps {
   station: StationRecord;
-  sessionToken?: string;
   onLogout: () => void;
+  onAccessLost?: () => void;     // the server no longer accepts this PC
 }
 
 export default function RegisterWorkspace({
   station,
-  sessionToken,
   onLogout,
+  onAccessLost = onLogout,
 }: RegisterWorkspaceProps) {
   const visibleShiftColumns = useMemo(
     () =>
@@ -88,19 +87,15 @@ export default function RegisterWorkspace({
     [station],
   );
 
-  // <EarningSheetTable columns={visibleShiftColumns} ... />
-  // ...all of your old App code goes here...
-
   const {
     registerState,
     updateRegisterState,
     storageStatus,
     storageError,
-    syncStatus,
-    syncError,
     isLoaded,
-  } = useRegisterData(station.name, sessionToken);
+  } = useRegisterData(station.name);
   const weeklyBackup = useWeeklyBackup(station.name, registerState, isLoaded);
+  const stationSync = useStationSync(station.name, isLoaded, storageStatus, onAccessLost);
 
   const [selectedDate, setSelectedDate] = useState(
     new Date().toISOString().slice(0, 10),
@@ -148,16 +143,24 @@ export default function RegisterWorkspace({
       }
     />
   );
-  const renderMiscCard = (title: string, kind: MiscKind) => (
-    <MiscEntryCard
-      title={title}
-      kind={kind}
-      rows={miscRowsOf(registerState, kind)}
-      rowCount={miscRowCountOf(registerState, kind)}
-      selectedDate={selectedDate}
-      countedTotal={
-        kind === "miscDebit" ? figures.miscDebitTotal : figures.miscCreditTotal
-      }
+ const renderMiscCard = (title: string, kind: MiscKind) => (
+  <MiscEntryCard
+    title={title}
+    kind={kind}
+    onRowCommit={(rowIndex, originalRow) =>
+      updateRegisterState((draftState) =>
+        commitMiscEntryRow(draftState, kind, rowIndex, originalRow),
+      )
+    }
+    rows={miscRowsOf(registerState, kind)}
+    rowCount={miscRowCountOf(registerState, kind)}
+    selectedDate={selectedDate}
+    history={registerState.miscHistory ?? []}
+    countedTotal={
+      kind === "miscDebit"
+        ? figures.miscDebitTotal
+        : figures.miscCreditTotal
+    }
       onCellChange={(rowIndex, columnIndex, newValue) =>
         updateRegisterState((draftState) =>
           updateMiscEntryCell(
@@ -238,8 +241,6 @@ export default function RegisterWorkspace({
           <SettingsPage
             storageStatus={storageStatus}
             storageError={storageError}
-            syncStatus={syncStatus}
-            syncError={syncError}
             onLogout={onLogout}
           />
           <p className="mx-auto mt-4 max-w-2xl text-sm text-mu">
@@ -261,20 +262,6 @@ export default function RegisterWorkspace({
       />
 
       <main className="mx-auto min-h-[calc(100vh-68px)] max-w-screen-2xl p-4 md:p-6">
-        {(syncStatus === "conflict" || syncStatus === "error") && (
-          <div
-            role="alert"
-            className="mb-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100"
-          >
-            <p className="font-semibold">
-              {syncStatus === "conflict" ? "Sync conflict" : "Sync error"}
-            </p>
-            <p className="mt-1">
-              {syncError ??
-                "Your data remains saved on this device. Check the connection and retry synchronization."}
-            </p>
-          </div>
-        )}
         <Routes>
           <Route
             path="/"
@@ -393,6 +380,16 @@ export default function RegisterWorkspace({
   )}
   onAdvanceChange={(rowIndex, typedValue) =>
     updateRegisterState((draftState) => {
+      const operatorNumber = tomOperators[rowIndex]?.tomNumber;
+
+      if (operatorNumber) {
+        releaseAdvanceMatchBeforeAdvanceEdit(
+          draftState,
+          selectedDate,
+          operatorNumber,
+        );
+      }
+
       updateCarriedDetailListCell(
         draftState,
         selectedDate,
@@ -479,7 +476,20 @@ export default function RegisterWorkspace({
             path="/shift-entry"
             element={
               <div className="space-y-4">
-                
+                <header className="page-intro flex items-center justify-between gap-4">
+                  <h1 className="page-info">CC and TOM Earning</h1>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateRegisterState((draftState) => {
+                        draftState.shiftRowCount += 1;
+                      })
+                    }
+                    className={primaryButtonClass}
+                  >
+                    + Add row
+                  </button>
+                </header>
                <EarningSheetTable
   columns={visibleShiftColumns}
   frozenColumnCount={2}
@@ -548,19 +558,6 @@ export default function RegisterWorkspace({
     })
   }
 />
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateRegisterState((draftState) => {
-                        draftState.shiftRowCount += 1;
-                      })
-                    }
-                    className={primaryButtonClass}
-                  >
-                    + Add row
-                  </button>
-                </div>
               </div>
             }
           />
@@ -568,7 +565,20 @@ export default function RegisterWorkspace({
             path="/tvm-earning"
             element={
               <div className="space-y-4">
-               
+                <header className="page-intro flex items-center justify-between gap-4">
+                  <h1 className="page-info">TVM Earning</h1>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateRegisterState((draftState) => {
+                        draftState.tvmRowCount += 1;
+                      })
+                    }
+                    className={primaryButtonClass}
+                  >
+                    + Add row
+                  </button>
+                </header>
                 <TvmEarningPage
                 
                   registerState={registerState}
@@ -618,8 +628,7 @@ export default function RegisterWorkspace({
                 <SettingsPage
                   storageStatus={storageStatus}
                   storageError={storageError}
-                  syncStatus={syncStatus}
-                  syncError={syncError}
+                  stationSync={stationSync}
                   onLogout={onLogout}
                   backupFolderCard={
                     <BackupFolderCard

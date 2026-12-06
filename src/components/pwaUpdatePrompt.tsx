@@ -9,11 +9,10 @@ export default function PwaUpdatePrompt() {
   const [updateError, setUpdateError] = useState("");
   const { updateServiceWorker } = useRegisterSW({
     immediate: true,
-    onNeedRefresh: () => { console.log('update found'); setNeedRefresh(true); },
+    onNeedRefresh: () => setNeedRefresh(true),
     onOfflineReady: () => setOfflineReady(true),
     onRegisterError: (error) =>
       console.error("Could not register the offline service worker.", error),
-    
   });
 
   useEffect(() => {
@@ -33,14 +32,11 @@ export default function PwaUpdatePrompt() {
       setUpdateError("The update could not be applied. Please try again.");
     }
   };
-// onNeedRefresh: () => { console.log('update found'); setNeedRefresh(true); }
   const dismiss = () => {
     setNeedRefresh(false);
     setOfflineReady(false);
     setUpdateError("");
-    
   };
-console.log('PwaUpdatePrompt rendered');
   return (
     <section
       className="pwa-notice"

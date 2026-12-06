@@ -1,84 +1,68 @@
 # DMRC Station Earnings
 
-Offline-first station register built with React, TypeScript, Vite, IndexedDB, and PostgreSQL.
+React + TypeScript + Vite web app (installable PWA) for the daily earning register of a metro station.
+Data is saved in the browser's IndexedDB first. When a server is configured, every PC must be approved by the administrator,
+is bound to one station, and sends its saved changes to Supabase whenever it is online.
 
-## Architecture
+## Run the app
 
-- The browser writes register changes to IndexedDB first.
-- The app synchronizes snapshots with the PostgreSQL API whenever the server is reachable.
-- PostgreSQL stores one revisioned JSONB register per station. A stale revision is rejected; local edits are retained and the app pauses synchronization rather than silently overwriting another PC's work.
-- The API and PostgreSQL run on the designated PC. Other approved PCs must reach the HTTPS app/API through the private VPN or LAN. PostgreSQL itself must not be exposed to the network.
-- Station assignment is set by an administrator when approving a device. Users cannot choose a different station in the app.
-
-## Local server setup
-
-1. Install Node.js 20.19+ and PostgreSQL on the designated PC. As a local PostgreSQL administrator, create the database owner/admin role, restricted app role, and database (replace the example passwords):
-
-   ```sql
-   CREATE ROLE dmrc_admin LOGIN PASSWORD 'replace_this_password';
-   CREATE ROLE dmrc_app LOGIN PASSWORD 'replace_this_password';
-   CREATE DATABASE dmrc_earning OWNER dmrc_admin;
-   ```
-
-   Use `dmrc_admin` only for migrations and device administration. The migration grants `dmrc_app` only database connection, schema usage, and the required application table permissions.
-2. Copy `.env.example` to `.env`, then set `DATABASE_URL` to the restricted application role, `DATABASE_ADMIN_URL` to the administrator role, and a unique `DEVICE_SESSION_SECRET` of at least 32 bytes. Keep `.env` private; it is ignored by Git.
-3. Install dependencies and initialize the schema:
-
-   ```powershell
-   npm ci
-   npm run db:migrate
-   ```
-
-   The migration seeds the initial station IDs `noida-electronic-city` and `sector-62-noida`.
-4. Build and start the application server:
-
-   ```powershell
-   npm run build
-   npm run server
-   ```
-
-   The API and built app listen on `127.0.0.1:3001` by default. Put them behind an HTTPS reverse proxy reachable only over your private VPN/LAN. Configure the proxy to forward the app and `/api` requests to this port. Browsers require HTTPS for device-key storage and signing.
-5. In development, run `npm run dev` in one terminal and `npm run server` in another. Vite proxies `/api` to the local server.
-
-Do not expose PostgreSQL port 5432 to the internet or directly to client PCs. The browser communicates only with the HTTPS API.
-
-## Approving PCs
-
-On first use, the app creates a P-256 key for that browser profile and registers its public key as pending in PostgreSQL. The device ID is a SHA-256 fingerprint of that public key; it is not a Windows hardware serial number.
-
-On the server PC, inspect pending devices and station IDs:
-
-```powershell
-npm run devices -- devices
-npm run devices -- stations
+```
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build in dist/
 ```
 
-Approve a device for one station:
+Employee sign-in requires the server. Without `VITE_API_URL`, the register stays locked and the login page explains how to configure the server.
 
-```powershell
-npm run devices -- approve <device-id> noida-electronic-city
+## Server (Supabase, device approval, sync)
+
+1. Create a Supabase project. In its SQL Editor, run `server/schema.sql` to create the tables, indexes, and atomic sync function. Rerun it for an existing setup to add the employee accounts table; the script is safe to repeat.
+2. `cd server && npm install && cp .env.example .env`, then set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET` and `ADMIN_TOKEN`.
+   Get the secret key from the Supabase project's API settings. Generate `SESSION_SECRET` and `ADMIN_TOKEN` yourself (for example, `openssl rand -hex 32`); Supabase does not provide these. Keep all secrets only in `server/.env`; never use them as `VITE_` variables or expose them in the browser. Older service-role keys are also accepted as `SUPABASE_SERVICE_ROLE_KEY`.
+3. `npm start` listens on port 4000. `npm test` checks the device-login code.
+4. In the project folder copy `.env.example` to `.env.local` (`VITE_API_URL=http://localhost:4000`) and restart `npm run dev`.
+   For a deployed app use the https address of the server and put the app's address in `ALLOWED_ORIGIN`.
+
+### Employee login
+
+1. A PC must first be approved by the administrator for its station using the device-approval steps below.
+2. On that PC, choose **Create an employee login** and enter a unique employee ID and a password of at least 8 characters. The account is assigned to the PC's approved station.
+3. Each employee signs in with their employee ID and password. Passwords are stored as salted scrypt hashes; the server also checks the approved PC and station on each sync request.
+
+### Approving a PC
+
+1. Open the app on the PC. It creates its own device key and shows the login page.
+2. Choose the station and press **Request access**. The page shows a device ID.
+3. The administrator lists the requests and approves one (the station is bound to the PC from then on):
+
+```
+curl -H "x-admin-token: $ADMIN_TOKEN" http://localhost:4000/api/admin/devices
+curl -X POST -H "x-admin-token: $ADMIN_TOKEN" -H "content-type: application/json" \
+     -d '{"stationName":"Sector 62 Noida","label":"Cash counter PC"}' \
+     http://localhost:4000/api/admin/devices/<device_id>/approve
+curl -X POST -H "x-admin-token: $ADMIN_TOKEN" http://localhost:4000/api/admin/devices/<device_id>/revoke
 ```
 
-The device can then check approval in the app and open its assigned register. Revoke a device with:
+4. On **Check again** the PC opens its station by itself, with no station choice. A revoked PC is refused at its next sign-in
+   and its data is no longer accepted.
 
-```powershell
-npm run devices -- revoke <device-id>
-```
+How it works: the device key is created with WebCrypto and cannot be exported from the browser. The server checks a signed one-time
+challenge, so a copied device ID is useless without the key. The key lives in the browser profile: clearing site data or
+using another browser makes a new, unapproved device. A PC that was verified before may open its register without the server for 14 days.
 
-The key is non-exportable inside the browser once created and is stored in IndexedDB. This binds approval to an app/browser profile, not to an immutable physical PC identity. Clearing browser site data creates a new device ID and requires approval again. If hardware-level enforcement is required, use managed Windows device certificates or a native agent instead of a browser-only PWA.
+### Sync
 
-## Offline and conflict behavior
+Each save also puts the changed rows into a queue in IndexedDB (same transaction). The app sends the queue shortly after saving,
+when the connection returns, when the app opens and every minute while the server cannot be reached. The newest change per row wins
+on the server. Status and a *Send now* button are on the Settings page. Sync goes one way (PC → server); the PC's own data is not
+replaced from the server.
 
-Register edits continue to save locally when offline. When connectivity returns, sync starts automatically and also retries periodically while the app is open. If a server revision changed since this PC last synchronized, the server rejects the write and the app keeps the local copy. Sync then remains paused; there is intentionally no last-write-wins merge or automatic conflict resolution. Preserve the local data and have the administrator reconcile the copies before resuming work on that station.
+## Desktop installation and offline use
 
-## Existing browser data
+Deploy `dist` to a secure HTTPS origin (localhost also works) and use the browser's *Install app* action in Chrome or Edge.
+The service worker caches the app after its first online load; updates are offered in the app. A `file://` page cannot register a
+service worker.
 
-The first approved device for a station can seed an empty server register from its existing IndexedDB data. If both the server and a PC already have different unsynchronized data, the app reports a conflict rather than choosing a copy. Existing data from the old Supabase deployment is not migrated by this implementation.
+## Side bar
 
-## Verification commands
-
-```powershell
-npm run build
-npm run test:server
-npx eslint src server
-```
+dashboard, shift entry, tvm entry, penalty, outstanding, outsource earning, final earning, morning report, user guide

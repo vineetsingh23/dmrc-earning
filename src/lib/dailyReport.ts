@@ -2,6 +2,7 @@ import type { RegisterRow, RegisterState } from './registerTypes';
 import { parseNumber, sumOfFields, tvmAfcTotal } from './earningColumns';
 import { afcCollectionTotal } from './shiftEntrycolumns';
 import { dailyCashlessStatisticsOfDate } from './earningCalculations';
+import { dayMonthYear } from './miscEntries';
 
 // ---- fields typed by the user, once for each date ----
 export type ReportFieldKind = 'number' | 'text' | 'yesNo' | 'calculated';
@@ -159,17 +160,15 @@ export function reportFieldValue(state: RegisterState, date: string, field: Repo
 const wholeNumber = (value: number) => String(Math.round(value));
 const quantityAndAmount = (quantity: number, amount: number) => `${wholeNumber(quantity)}/${wholeNumber(amount)}`;
 const twoDigits = (value: number) => String(Math.round(value)).padStart(2, '0');
-const dayMonthYear = (isoDate: string) => `${isoDate.slice(8, 10)}-${isoDate.slice(5, 7)}-${isoDate.slice(0, 4)}`;
 
 // the WhatsApp message, in the layout of the daily report
 export function buildWhatsAppMessage(state: RegisterState, date: string, stationName: string): string {
   const figures = buildDailyReportFigures(state, date);
   const value = (fieldKey: string) => reportFieldValue(state, date, reportFields.find(field => field.fieldKey === fieldKey)!, stationName);
-  // const reportDate = dayMonthYear(date);
-const nextDate = new Date(date);
-nextDate.setDate(nextDate.getDate() + 1);
-
-const reportDate = dayMonthYear(nextDate.toISOString());
+  // the report is sent the next morning, so it carries the following day's date
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + 1);
+  const reportDate = dayMonthYear(nextDate.toISOString());
   return [
     `Station : ${value('stationLabel')}`,
     `Date :${reportDate}`,

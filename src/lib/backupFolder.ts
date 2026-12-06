@@ -1,4 +1,5 @@
 import type { RegisterState } from './registerTypes';
+import { settingsStore } from './idb';
 
 // Browsers other than Chrome and Edge cannot write into a folder of the user's choice
 export const isFolderBackupSupported = typeof window !== 'undefined' && 'showDirectoryPicker' in window;
@@ -13,47 +14,19 @@ interface BackupFolderHandle {
   values(): AsyncIterable<{ kind: string; name: string }>;
 }
 
-const settingsDatabaseName = 'dmrc-earning-settings';   // a small database of its own: the register database stays untouched
-const settingsStoreName = 'settings';
 const folderHandleKey = 'backupFolderHandle';
 const lastBackupTimeKey = 'lastBackupTime';
 export const backupIntervalDays = 1;
 const backupFilesKept = 12;
 
-function openSettingsDatabase(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(settingsDatabaseName, 1);
-    request.onupgradeneeded = () => { request.result.createObjectStore(settingsStoreName); };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-async function readSetting<Value>(settingKey: string): Promise<Value | undefined> {
-  const database = await openSettingsDatabase();
-  return new Promise((resolve, reject) => {
-    const request = database.transaction(settingsStoreName, 'readonly').objectStore(settingsStoreName).get(settingKey);
-    request.onsuccess = () => resolve(request.result as Value | undefined);
-    request.onerror = () => reject(request.error);
-  });
-}
-async function writeSetting(settingKey: string, value: unknown): Promise<void> {
-  const database = await openSettingsDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(settingsStoreName, 'readwrite');
-    transaction.objectStore(settingsStoreName).put(value, settingKey);
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-  });
-}
-
-export const readBackupFolder = () => readSetting<BackupFolderHandle>(folderHandleKey);
-export const readLastBackupTime = () => readSetting<string>(lastBackupTimeKey);
+export const readBackupFolder = () => settingsStore.get<BackupFolderHandle>(folderHandleKey);
+export const readLastBackupTime = () => settingsStore.get<string>(lastBackupTimeKey);
 
 // the user picks the folder once (for example D:\EarningBackups)
 export async function chooseBackupFolder(): Promise<BackupFolderHandle> {
   const pickFolder = (window as unknown as { showDirectoryPicker: (options: { id: string; mode: 'readwrite' }) => Promise<BackupFolderHandle> }).showDirectoryPicker;
   const folder = await pickFolder.call(window, { id: 'earning-register-backup', mode: 'readwrite' });
-  await writeSetting(folderHandleKey, folder);
+  await settingsStore.set(folderHandleKey, folder);
   return folder;
 }
 
@@ -74,7 +47,7 @@ export async function writeBackupFile(folder: BackupFolderHandle, stationName: s
   const writer = await fileHandle.createWritable();
   await writer.write(JSON.stringify({ station: stationName, exportedAt: new Date().toISOString(), data: state }, null, 2));
   await writer.close();
-  await writeSetting(lastBackupTimeKey, new Date().toISOString());
+  await settingsStore.set(lastBackupTimeKey, new Date().toISOString());
 
   const oldFiles: string[] = [];
   for await (const entry of folder.values()) if (entry.kind === 'file' && entry.name.startsWith(filePrefix)) oldFiles.push(entry.name);

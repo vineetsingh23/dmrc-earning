@@ -204,3 +204,11 @@ export function releaseAdvanceMatchBeforeShiftEdit(
     toggleAdvanceMatch(state, date, rowIndex, false);
   }
 }
+
+export function releaseAdvanceMatchBeforeAdvanceEdit(
+  _state: RegisterState,
+  _date: string,
+  _operatorNumber: string
+): void {
+  // A confirmed shift match must remain unchanged while Advance Received is edited.
+}

@@ -26,4 +26,8 @@ createRoot(document.getElementById('root')!).render(
       </BrowserRouter>
     )}
   </StrictMode>,
+<<<<<<< HEAD
 );
+=======
+);
+>>>>>>> 9fc6c08 (button color)

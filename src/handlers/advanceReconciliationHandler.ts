@@ -204,17 +204,3 @@ export function releaseAdvanceMatchBeforeShiftEdit(
     toggleAdvanceMatch(state, date, rowIndex, false);
   }
 }
-
-/**
- * Advance Received is a running daily balance for a TOM. Once a shift's
- * match is confirmed, later entries here belong to subsequent shifts and
- * must not release or uncheck that earlier confirmation.
- */
-export function releaseAdvanceMatchBeforeAdvanceEdit(
-  _state: RegisterState,
-  _date: string,
-  _operatorNumber: string
-): void {
-  // Intentionally keep confirmed shift matches unchanged when the daily
-  // Advance Received value is edited for another shift.
-}

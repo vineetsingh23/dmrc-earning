@@ -58,16 +58,17 @@ import {
   getAdvanceMatchView,
   toggleAdvanceMatch,
   releaseAdvanceMatchBeforeShiftEdit,
-  releaseAdvanceMatchBeforeAdvanceEdit,
 } from "../handlers/advanceReconciliationHandler";
 
 interface RegisterWorkspaceProps {
   station: StationRecord;
+  sessionToken?: string;
   onLogout: () => void;
 }
 
 export default function RegisterWorkspace({
   station,
+  sessionToken,
   onLogout,
 }: RegisterWorkspaceProps) {
   const visibleShiftColumns = useMemo(
@@ -95,8 +96,10 @@ export default function RegisterWorkspace({
     updateRegisterState,
     storageStatus,
     storageError,
+    syncStatus,
+    syncError,
     isLoaded,
-  } = useRegisterData(station.name);
+  } = useRegisterData(station.name, sessionToken);
   const weeklyBackup = useWeeklyBackup(station.name, registerState, isLoaded);
 
   const [selectedDate, setSelectedDate] = useState(
@@ -235,6 +238,8 @@ export default function RegisterWorkspace({
           <SettingsPage
             storageStatus={storageStatus}
             storageError={storageError}
+            syncStatus={syncStatus}
+            syncError={syncError}
             onLogout={onLogout}
           />
           <p className="mx-auto mt-4 max-w-2xl text-sm text-mu">
@@ -256,6 +261,20 @@ export default function RegisterWorkspace({
       />
 
       <main className="mx-auto min-h-[calc(100vh-68px)] max-w-screen-2xl p-4 md:p-6">
+        {(syncStatus === "conflict" || syncStatus === "error") && (
+          <div
+            role="alert"
+            className="mb-4 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100"
+          >
+            <p className="font-semibold">
+              {syncStatus === "conflict" ? "Sync conflict" : "Sync error"}
+            </p>
+            <p className="mt-1">
+              {syncError ??
+                "Your data remains saved on this device. Check the connection and retry synchronization."}
+            </p>
+          </div>
+        )}
         <Routes>
           <Route
             path="/"
@@ -374,16 +393,6 @@ export default function RegisterWorkspace({
   )}
   onAdvanceChange={(rowIndex, typedValue) =>
     updateRegisterState((draftState) => {
-      const operatorNumber = tomOperators[rowIndex]?.tomNumber;
-
-      if (operatorNumber) {
-        releaseAdvanceMatchBeforeAdvanceEdit(
-          draftState,
-          selectedDate,
-          operatorNumber,
-        );
-      }
-
       updateCarriedDetailListCell(
         draftState,
         selectedDate,
@@ -609,6 +618,8 @@ export default function RegisterWorkspace({
                 <SettingsPage
                   storageStatus={storageStatus}
                   storageError={storageError}
+                  syncStatus={syncStatus}
+                  syncError={syncError}
                   onLogout={onLogout}
                   backupFolderCard={
                     <BackupFolderCard

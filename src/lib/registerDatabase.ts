@@ -5,12 +5,19 @@ const settingsStoreName = 'register';      // per station: row counts, cash coun
 const shiftStoreName = 'shiftRows';        // one record per shift entry row:   [station, date, rowIndex]
 const tvmStoreName = 'tvmRows';            // one record per TVM entry row:     [station, date, rowIndex]
 const bankStoreName = 'bankTransfers';     // one record per cash-to-bank day:  [station, date]  (amount, slip number, notes)
-const requiredStoreNames = [settingsStoreName, shiftStoreName, tvmStoreName, bankStoreName];
+const syncMetadataStoreName = 'syncMetadata';
+const requiredStoreNames = [settingsStoreName, shiftStoreName, tvmStoreName, bankStoreName, syncMetadataStoreName];
 
 // data saved before stations existed was kept under the key 'current'
 const legacyStateKey = 'current';
 const legacyStationName = 'Noida Electronic City';   // the station that receives that old data
 const settingsKeyOfStation = (stationName: string) => `station:${stationName}`;
+const syncMetadataKeyOfStation = (stationName: string) => `station:${stationName}`;
+
+export interface RegisterSyncMetadata {
+  revision: number;
+  dirty: boolean;
+}
 
 let databasePromise: Promise<IDBDatabase> | undefined;
 
@@ -120,8 +127,42 @@ export async function readRegisterState(stationName: string): Promise<RegisterSt
   return state;
 }
 
+export async function readRegisterSyncMetadata(
+  stationName: string,
+): Promise<RegisterSyncMetadata | undefined> {
+  const database = await openDatabase();
+  const transaction = database.transaction(syncMetadataStoreName, 'readonly');
+  return requestToPromise(
+    transaction
+      .objectStore(syncMetadataStoreName)
+      .get(syncMetadataKeyOfStation(stationName)),
+  ) as Promise<RegisterSyncMetadata | undefined>;
+}
+
+export async function writeRegisterSyncMetadata(
+  stationName: string,
+  metadata: RegisterSyncMetadata,
+): Promise<void> {
+  const database = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(syncMetadataStoreName, 'readwrite');
+    transaction
+      .objectStore(syncMetadataStoreName)
+      .put(metadata, syncMetadataKeyOfStation(stationName));
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error('Could not save register sync metadata.'));
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error('Saving register sync metadata was cancelled.'));
+  });
+}
+
 // saves the changes of the state in one transaction: all of it is saved, or none of it
-export async function writeRegisterState(stationName: string, state: RegisterState): Promise<void> {
+export async function writeRegisterState(
+  stationName: string,
+  state: RegisterState,
+  syncMetadata?: RegisterSyncMetadata,
+): Promise<void> {
   const database = await openDatabase();
   const knownRecords = savedRecordsOfStation.get(stationName) ?? new Map<string, StoredRecord>();
   const nextRecords = new Map<string, StoredRecord>();
@@ -139,6 +180,12 @@ export async function writeRegisterState(stationName: string, state: RegisterSta
     // the settings record holds everything except the records above
     transaction.objectStore(settingsStoreName).put(
       { ...state, shiftEntries: {}, tvmEntries: {}, bankTransfers: {} }, settingsKeyOfStation(stationName));
+    if (syncMetadata) {
+      transaction.objectStore(syncMetadataStoreName).put(
+        syncMetadata,
+        syncMetadataKeyOfStation(stationName),
+      );
+    }
 
     transaction.oncomplete = () => { savedRecordsOfStation.set(stationName, nextRecords); resolve(); };
     transaction.onerror = () => reject(transaction.error ?? new Error('Could not save to the local database.'));

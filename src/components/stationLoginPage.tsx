@@ -1,9 +1,18 @@
 import { useState } from 'react';
-import { ArrowRight, ChevronDown, HardDrive, MapPin, Moon, Sun } from 'lucide-react';
+import { ArrowRight, HardDrive, Moon, Sun } from 'lucide-react';
 import type { StationRecord } from '../lib/registerTypes';
 import { useThemeMode } from '../hooks/useThemeMode';
 
-interface StationLoginPageProps { stations: StationRecord[]; onLogin: (stationName: string) => void }
+type LoginStatus = 'connecting' | 'pending' | 'approved' | 'revoked' | 'offline' | 'error';
+
+interface StationLoginPageProps {
+  status: LoginStatus;
+  deviceId?: string;
+  station?: StationRecord;
+  message?: string;
+  onOpen: () => void;
+  onRetry: () => void;
+}
 
 // decorative metro line with station stops, drawn in the two accent colors
 function MetroLineDecoration() {
@@ -17,10 +26,34 @@ function MetroLineDecoration() {
   );
 }
 
-export default function StationLoginPage({ stations, onLogin }: StationLoginPageProps) {
-  const [selectedStationName, setSelectedStationName] = useState(stations[0]?.name ?? '');
+export default function StationLoginPage({
+  status,
+  deviceId,
+  station,
+  message,
+  onOpen,
+  onRetry,
+}: StationLoginPageProps) {
+  const [isRetrying, setIsRetrying] = useState(false);
   const { isDarkMode, toggleDarkMode } = useThemeMode();
   const themeLabel = `Switch to ${isDarkMode ? 'light' : 'dark'} mode`;
+  const canOpen = status === 'approved' || status === 'offline';
+  const statusLabel = {
+    connecting: 'Checking this device',
+    pending: 'Awaiting device approval',
+    approved: 'Device approved',
+    revoked: 'Device approval revoked',
+    offline: 'Offline access',
+    error: 'Could not verify device',
+  }[status];
+  const handleRetry = async () => {
+    setIsRetrying(true);
+    try {
+      await onRetry();
+    } finally {
+      setIsRetrying(false);
+    }
+  };
 
   return (
     <main className="login-backdrop relative grid min-h-screen place-items-center overflow-hidden p-4 text-login-text sm:p-8">
@@ -53,7 +86,7 @@ export default function StationLoginPage({ stations, onLogin }: StationLoginPage
               </div>
             </div>
             <span className="rounded-full bg-login-chip px-3 py-1 text-xs font-semibold text-login-muted">
-              {stations.length} {stations.length === 1 ? 'station' : 'stations'}
+              {statusLabel}
             </span>
           </div>
         </div>
@@ -63,34 +96,52 @@ export default function StationLoginPage({ stations, onLogin }: StationLoginPage
         <div className="px-6 pb-6 pt-4 sm:px-8 sm:pb-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-login-muted">Station workspace</p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Welcome back</h1>
-          <p className="mt-2 text-sm leading-6 text-login-muted">Choose your station to open its daily earning register and cash summary.</p>
+          <p className="mt-2 text-sm leading-6 text-login-muted">
+            This PC is automatically assigned its approved station. Only an administrator-approved device can connect and synchronize.
+          </p>
 
-          <label htmlFor="station-selection" className="mb-2 mt-7 block text-sm font-semibold">Station</label>
-          <div className="relative mb-5">
-            <MapPin className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-login-accent" aria-hidden="true" />
-            <select
-              id="station-selection"
-              value={selectedStationName}
-              onChange={event => setSelectedStationName(event.target.value)}
-              className="login-select min-h-12 w-full appearance-none rounded-xl border border-login-input-border bg-login-input pl-10 pr-10 text-sm font-medium text-login-text outline-none transition focus:border-login-accent focus:ring-4 focus:ring-login-ring"
+          {station && (
+            <div className="mt-7 rounded-xl border border-login-card-border bg-login-chip p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-login-muted">Assigned station</p>
+              <p className="mt-1 text-lg font-bold">{station.name}</p>
+            </div>
+          )}
+
+          {deviceId && (
+            <div className="mt-4 rounded-xl border border-login-card-border bg-login-chip p-3">
+              <p className="text-xs font-semibold text-login-muted">This browser profile device ID</p>
+              <code className="mt-1 block break-all text-[11px]">{deviceId}</code>
+            </div>
+          )}
+
+          {message && (
+            <p className="mt-4 rounded-xl border border-login-card-border bg-login-chip p-3 text-sm text-login-muted" role="status">
+              {message}
+            </p>
+          )}
+
+          {canOpen ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              className="group mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-login-accent px-4 py-3 text-sm font-bold text-login-accent-text shadow-lg shadow-login-ring transition hover:-translate-y-0.5 hover:bg-login-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-login-accent"
             >
-              {stations.map(station => <option key={station.name} value={station.name}>{station.name}</option>)}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-login-muted" aria-hidden="true" />
-          </div>
-
-          <button
-            type="button"
-            disabled={!selectedStationName}
-            onClick={() => selectedStationName && onLogin(selectedStationName)}
-            className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-login-accent px-4 py-3 text-sm font-bold text-login-accent-text shadow-lg shadow-login-ring transition hover:-translate-y-0.5 hover:bg-login-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-login-accent disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Open register <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-          </button>
+              Open assigned register <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={status === 'connecting' || isRetrying}
+              onClick={() => void handleRetry()}
+              className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-login-accent px-4 py-3 text-sm font-bold text-login-accent-text shadow-lg shadow-login-ring transition hover:bg-login-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-login-accent disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {status === 'connecting' || isRetrying ? 'Checking device…' : 'Check approval status'}
+            </button>
+          )}
 
           <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-login-muted">
             <HardDrive className="size-3.5" aria-hidden="true" />
-            Your register data is stored locally in this browser.
+            Register data is saved locally first and syncs when the server is reachable.
           </p>
         </div>
       </section>

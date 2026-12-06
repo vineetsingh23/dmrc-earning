@@ -7,6 +7,11 @@ import packageJson from './package.json' with { type: 'json' };
 
 export default defineConfig(({ mode }) => ({
   base: mode === 'file' ? './' : '/',
+  server: {
+    proxy: {
+      '/api': 'http://127.0.0.1:3001',
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),

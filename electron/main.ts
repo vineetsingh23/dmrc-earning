@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const ALLOWED_MACHINE_IDS: string[] = [
-    '048b0d6a-c4ad-40a9-a526-0b7fa60cf33'
+    '048b0d6a-c4ad-40a9-a526-0b7fa60cf335'
 ];
 
 function isAuthorizedPC(): boolean {

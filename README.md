@@ -1,10 +1,16 @@
 # React + TypeScript + Vite
 
-## Desktop installation and offline use
+## Windows desktop installation
 
-Build the production web app with `npm run build`, then deploy the contents of `dist` to a secure HTTPS origin. Open that URL in a supported desktop browser (for example, Chrome or Edge) and use the browser's Install app action to install DMRC Station Earnings as a desktop app. Localhost is also a secure origin for testing.
+Install dependencies with `npm install`, then run `npm run package:desktop`. The Windows NSIS installer is written to `release/`. During installation, choose the destination folder in the installer wizard.
 
-The service worker caches the application shell after its first successful online load. Register data is stored separately in the browser's IndexedDB and remains available to the installed app on that device. Updates are offered in the app so you can choose when to reload. A `file://` page cannot register a service worker and is not the desktop PWA installation path.
+To build and launch the Electron app locally without creating an installer, run `npm run desktop`. The standard web build remains available with `npm run build`.
+
+## Browser installation and offline use
+
+Deploy the contents of `dist` from `npm run build` to a secure HTTPS origin. Open that URL in a supported desktop browser (for example, Chrome or Edge) and use the browser's Install app action to install DMRC Station Earnings as a PWA. Localhost is also a secure origin for testing.
+
+The service worker caches the application shell after its first successful online load. Register data is stored separately in the browser's IndexedDB and remains available in the installed PWA on that device. Updates are offered in the app so you can choose when to reload. A `file://` page cannot register a service worker; Electron is packaged separately using the Windows installer steps above.
 
 The manifest includes 192×192 and 512×512 PNG icons for desktop installation. No Dexie dependency is needed; the app uses the browser's native IndexedDB API.
 

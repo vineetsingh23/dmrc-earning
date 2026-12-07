@@ -86,21 +86,21 @@
 
 .dark {
   color-scheme: dark;
-  --background: linear-gradient(to right, #2b2525, #33332c, #3b3939);
+  --background: linear-gradient(to top right, #070818, #021f3b, #0b091b,#3b455a, #0b091b,#0b091b);
   --page-info: linear-gradient(to top, #e88d8d, #76ddfc, #f27ce2);
   --primary: #4efafa;
   --primary-foreground: #604848;
 
-  --nav-header: linear-gradient(to top, #535050, #3f3333, #524c4c);
-  --header-hover: #aabfd3;
+  --nav-header: linear-gradient(to top right, #535050, #3f3333, #524c4c);
+  --header-hover: #969899;
   --header-border: var(--card-border);
   --header-shadow: var(--card-shadow);
 
   /* card colors */
-  --card: linear-gradient(to top, #3d3838, #524c46, #504c4c);
+  --card: linear-gradient(to top right, #1d2231, #02092e, #151929fb);
   --card-text: #d7fcdf;
-  --card-border: #7d4211;
-  --card-shadow: rgb(3, 2, 2);
+  --card-border: #5e5d5d;
+  --card-shadow: rgb(37, 37, 37);
   --card-hover: #rgb(223, 223, 223);
   --card-header: inherit;
   --muted: #74939e;
@@ -108,12 +108,12 @@
   --big-number: #3cf051;
 
   /* table colors */
-  --table: #474343;
-  --table-header: #1a1209;
-  --table-body: #312c26;
-  --table-row-alt: #2b241b;
+  --table: #060c14;
+  --table-header: #04275a;
+  --table-body: rgb(10, 14, 29);
+  --table-row-alt: #03040c;
   --table-row-text: #e4d5c0;
-  --table-row-hover: #5a442d;
+  --table-row-hover: #011124;
   --table-footer: var(--table-header);
   --table-border: #5a5353;
   --table-text: #aec4ae;
